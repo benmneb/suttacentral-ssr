@@ -51,6 +51,7 @@ import { linkRootWords } from '~/utils/lookup-html'
 import LookupHelp from '~/components/lookup-help.astro'
 
 const { text } = Astro.params
+const txt = Astro.locals.txt
 
 // The script form, which saves and comes back to a clean URL
 const formParams = [
@@ -64,6 +65,7 @@ const formParams = [
   'script',
 ]
 if (
+  !txt &&
   ['pali-script', 'simplified', 'look-up'].some(p =>
     Astro.url.searchParams.has(p)
   )
@@ -97,7 +99,9 @@ if (
 const { prefs: urlPrefs, sources: urlSources } = getUrlViewPrefs(
   Astro.url.searchParams
 )
-const viewPrefs = { ...getViewPrefs(Astro.cookies), ...urlPrefs }
+const viewPrefs: Record<string, boolean | string> = txt
+  ? {}
+  : { ...getViewPrefs(Astro.cookies), ...urlPrefs }
 // So the prefs script leaves a setting the link chose out of the cookie
 const fromUrl = (id: string) =>
   id in urlSources ? { 'data-from-url': urlSources[id] } : {}
@@ -181,7 +185,7 @@ const bilaraPromise = suttasData.segmented
 const extrasPromise = Promise.all([
   fetchJson(`${SC_API}/publication_info/${workUid}/${language}/${authorUid}`),
   fetchJson(`${SC_API}/navigation_data/${workUid}?language=${userLanguage}`),
-  fetchJson(`${SC_API}/parallels/${workUid}`),
+  txt ? {} : fetchJson(`${SC_API}/parallels/${workUid}`),
 ])
 
 /** Stops the fetches a page that ends early would never use */
@@ -746,6 +750,10 @@ for (const key of shownKeys) {
   seenRefs.add(ref)
 }
 
+/** A segment's id on txt, which has no reference spans to carry the short one */
+const txtSegmentId = (key: string) =>
+  segmentIds.get(key) ?? key.split(':').pop()!
+
 // A printed edition's page can start on two segments, eg t99.2.1a6 on sa1
 const usedReferenceIds = new Set<string>()
 
@@ -803,13 +811,18 @@ function collectHeading(html: string, key: string, text?: string) {
   if (!heading || !text?.trim()) return
   toc.push({
     level,
-    href: `#${key}`,
+    href: `#${txt ? txtSegmentId(key) : key}`,
     html: tocLabel(text),
     // On a range page (eg an1.1-10) each sutta's own title is the only
     // structure there is, so these stay - but on a single sutta of that range
     // the one title is just the page title, and gets dropped below
     isTitle: heading[2].includes('sutta-title'),
   })
+}
+
+function txtSegment(key: string, text: string, isHeading: boolean) {
+  if (!text) return ''
+  return `<span id="${txtSegmentId(key)}">${isHeading ? softHyphenateTitle(text) : text}</span>`
 }
 
 function getRootLangHTML() {
@@ -827,6 +840,8 @@ function getRootLangHTML() {
 
       collectHeading(html, key, text)
       const isHeading = isHeadingHTML(html)
+
+      if (txt) return html.replace('{}', txtSegment(key, text, isHeading))
 
       const segment = `
     <span id="${key}" class="segment"${anchorStyle(key)}>
@@ -886,6 +901,8 @@ function getSegmentedHTML() {
 
       collectHeading(html, key, text)
       const isHeading = isHeadingHTML(html)
+
+      if (txt) return html.replace('{}', txtSegment(key, text, isHeading))
 
       const segment = `
     <span id="${key}" class="segment"${anchorStyle(key)}>
@@ -952,6 +969,8 @@ ${renderIllustrations(key)}
     .join('')
 }
 
+let txtLegacyFooter = ''
+
 function getLegacyHTML() {
   if (isSegmented) return null
 
@@ -979,7 +998,14 @@ function getLegacyHTML() {
   const originalFooter = hasLegacyInfo
     ? '<footer' + footerContent + '</footer>'
     : ''
-  const htmlWithoutFooter = htmlContent.replace(originalFooter, '')
+  let htmlWithoutFooter = htmlContent.replace(originalFooter, '')
+  if (txt) {
+    txtLegacyFooter = originalFooter
+    htmlWithoutFooter = htmlWithoutFooter.replace(
+      /<a class='ref [^']*'[^>]*>[^<]*<\/a>/g,
+      ''
+    )
+  }
   const modifiedFooter = originalFooter
     .replace('<footer', '<article id="info" popover')
     .replace('</footer>', '</article>')
@@ -1016,7 +1042,7 @@ function getLegacyHTML() {
     }
   )
 
-  return htmlWithHeadingIds + modifiedFooter
+  return txt ? htmlWithHeadingIds : htmlWithHeadingIds + modifiedFooter
 }
 
 const rootLangHTML = getRootLangHTML()
@@ -1041,6 +1067,32 @@ for (const { level, isTitle } of toc) {
   const digits = tocCounts.slice(0, i + 1).join('').length
   tocNumberWidth = Math.max(tocNumberWidth, digits + (i + 1) * 0.6)
 }
+type TocNode = TocEntry & { children: TocNode[] }
+
+/** The contents as nested lists, for txt, which has no CSS to indent a flat one */
+function nestedTocHtml(entries: TocEntry[]) {
+  const top: TocNode[] = []
+  const open: TocNode[] = []
+  for (const entry of entries) {
+    const node = { ...entry, children: [] }
+    while (open.length && open.at(-1)!.level >= node.level) open.pop()
+    ;(open.at(-1)?.children ?? top).push(node)
+    open.push(node)
+  }
+  const list = (nodes: TocNode[]): string =>
+    `<ol>${nodes
+      .map(
+        ({ href, html, children }) =>
+          `<li><a href="${href}">${html}</a>${children.length ? list(children) : ''}</li>`
+      )
+      .join('')}</ol>`
+  return list(top)
+}
+
+const textLang = langTag(
+  (isRootText && suttasData.root_text?.lang) || suttasData.translation.lang
+)
+
 const tocStyle = tocNumberWidth
   ? `--toc-number-width: ${tocNumberWidth.toFixed(1)}ch`
   : undefined
@@ -1900,7 +1952,26 @@ const metadata = textMetadata(userLanguage, {
   </aside>
   <span id="main" tabindex="-1"></span>
   <main style={hasParallels ? `--parallel-lanes: ${lanes.length}` : undefined}>
-    <Fragment set:html={articleHTML} />
+    {
+      txt && toc.length > 0 && (
+        <nav
+          aria-label={t(userLanguage, 'interface:tableOfContent')}
+          lang={textLang}
+          set:html={nestedTocHtml(toc)}
+        />
+      )
+    }
+    {
+      txt ? (
+        <div
+          lang={textLang}
+          translate={isRootText ? 'no' : undefined}
+          set:html={articleHTML}
+        />
+      ) : (
+        <Fragment set:html={articleHTML} />
+      )
+    }
     <Fragment set:html={commentsHtml} />
 
     {
@@ -1955,7 +2026,7 @@ const metadata = textMetadata(userLanguage, {
       )
     }
 
-    {hasPublicationInfo && <PublicationInfo entry={publicationData} />}
+    {!txt && hasPublicationInfo && <PublicationInfo entry={publicationData} />}
 
     <div id="parallels" popover>
       <TextMetaContent
@@ -2124,6 +2195,14 @@ const metadata = textMetadata(userLanguage, {
       }
     </div>
   </nav>
+  {txt && hasPublicationInfo && <PublicationInfo entry={publicationData} />}
+  {
+    txt && txtLegacyFooter && (
+      <section aria-label={t(userLanguage, 'publication:title')}>
+        <Fragment set:html={txtLegacyFooter} />
+      </section>
+    )
+  }
 
   <script>
     /**

@@ -11,6 +11,7 @@ import { sitePageMetadata } from '~/utils/json-ld'
 import { getScxRelease, type AssetKind } from '~/utils/scx-release'
 
 const userLanguage = Astro.locals.userLanguage
+const txt = Astro.locals.txt
 
 const title = t(userLanguage, 'interface:offlineTitle')
 // An aria-label overrides the icon's alt text, so it carries it instead
@@ -103,12 +104,24 @@ const releaseInfo =
   <main>
     <article>
       <h1>{title}</h1>
-      <h2>
-        SuttaCentral <a
-          href={SC_ORIGIN}
-          rel="external"
-          aria-label={`SuttaCentral.net${externalLink}`}></a>
-      </h2>
+      {
+        txt ? (
+          <h2>
+            <a href={SC_ORIGIN} rel="external">
+              SuttaCentral
+            </a>
+          </h2>
+        ) : (
+          <h2>
+            SuttaCentral{' '}
+            <a
+              href={SC_ORIGIN}
+              rel="external"
+              aria-label={`SuttaCentral.net${externalLink}`}
+            />
+          </h2>
+        )
+      }
       <ul>
         <li>
           <a href={`${SC_ORIGIN}/offline`} rel="external">
@@ -128,14 +141,22 @@ const releaseInfo =
       {
         offline && (
           <>
-            <h2 id="scx-offline">
-              SuttaCentral Express{' '}
-              <a
-                href="https://suttacentral.express"
-                rel="external"
-                aria-label={`SuttaCentral.express${externalLink}`}
-              />
-            </h2>
+            {txt ? (
+              <h2 id="scx-offline">
+                <a href="https://suttacentral.express" rel="external">
+                  SuttaCentral Express
+                </a>
+              </h2>
+            ) : (
+              <h2 id="scx-offline">
+                SuttaCentral Express{' '}
+                <a
+                  href="https://suttacentral.express"
+                  rel="external"
+                  aria-label={`SuttaCentral.express${externalLink}`}
+                />
+              </h2>
+            )}
             <p class="release">
               {release && <Fragment set:html={releaseInfo} />}
             </p>

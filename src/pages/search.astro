@@ -186,10 +186,15 @@ if (hasMore) {
   cards[page] = cardStart + suttaplexHits.length
   setSearchStarts(Astro.cookies, search, { starts, cards })
 }
+
+// On txt the filters are all open, so a skip past them to the results
+const skipToResults = Astro.locals.txt && !!query && !searchFailed
 ---
 
 <Layout title={query || t(userLanguage, 'search:search')} noindex>
-  <span id="main" tabindex="-1"></span>
+  <span
+    id={skipToResults ? undefined : 'main'}
+    tabindex={skipToResults ? undefined : '-1'}></span>
   <main>
     <hgroup>
       <h1>{t(userLanguage, 'search:search')}</h1>
@@ -217,6 +222,7 @@ if (hasMore) {
     {
       query && !searchFailed && (
         <>
+          {skipToResults && <span id="main" tabindex="-1" />}
           <section class:list={[split && 'split']}>
             {query === 'list authors' ? (
               <ol start={start} style={`--digits: ${digits}`}>

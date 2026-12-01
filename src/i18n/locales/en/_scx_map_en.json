@@ -23,5 +23,7 @@
   "map:pan": "Pan",
   "map:drag": "drag",
   "map:arrows": "the arrows",
-  "map:viewOnFullMap": "View on full map"
+  "map:viewOnFullMap": "View on full map",
+  "map:textMapOf": "Text map of {layer}",
+  "map:textMapKey": "On these maps ~ is the sea, the lines are rivers and the dots are a journey’s route. Each place is marked with its key from the list under its map, and places too close to tell apart share one. A dash is a place off the map."
 }

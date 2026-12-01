@@ -98,7 +98,21 @@ export type Page = { url: string; status: number; html: string }
 export function origin() {
   const testOrigin = process.env.TEST_ORIGIN
   if (!testOrigin) throw new Error('No TEST_ORIGIN, run these with pnpm test')
-  return testOrigin.replace(/\/$/, '')
+  return process.env.TEST_TXT
+    ? txtOrigin(testOrigin)
+    : testOrigin.replace(/\/$/, '')
+}
+
+/**
+ * The text-only site on the server under test, ie `http://txt.localhost:52341`,
+ * as `TEST_TXT=1` tests instead
+ */
+export function txtOrigin(testOrigin = process.env.TEST_ORIGIN!) {
+  const url = new URL(testOrigin)
+  // An IP can't take a subdomain, and every *.localhost is this machine
+  if (/^[\d.]+$|^\[/.test(url.hostname)) url.hostname = 'localhost'
+  url.hostname = `txt.${url.hostname}`
+  return url.origin
 }
 
 /** The pages to check, `TEST_PAGES`' if it's set */
@@ -106,35 +120,37 @@ export function samplePages() {
   return process.env.TEST_PAGES?.split(',') ?? SAMPLE_PAGES
 }
 
-let fetched: Promise<Page[]> | undefined
+const fetched = new Map<string, Promise<Page[]>>()
 
-/** Every sample page's status and HTML, fetched once for all the tests */
-export function fetchPages() {
-  fetched ??= (async () => {
-    const queue = [...samplePages()]
-    const pages: Page[] = []
-    async function next() {
-      for (let url; (url = queue.shift()); ) {
-        const response = await fetch(`${origin()}${url}`, {
-          redirect: 'manual',
-          signal: AbortSignal.timeout(PAGE_TIMEOUT),
-        }).catch(error => {
-          throw new Error(`Couldn't fetch ${url}: ${error.message}`, {
-            cause: error,
-          })
+/** Every sample page's status and HTML from `from`, fetched once for all the tests */
+export function fetchPages(from = origin()) {
+  if (!fetched.has(from)) fetched.set(from, fetchAll(from))
+  return fetched.get(from)!
+}
+
+async function fetchAll(from: string) {
+  const queue = [...samplePages()]
+  const pages: Page[] = []
+  async function next() {
+    for (let url; (url = queue.shift()); ) {
+      const response = await fetch(`${from}${url}`, {
+        redirect: 'manual',
+        signal: AbortSignal.timeout(PAGE_TIMEOUT),
+      }).catch(error => {
+        throw new Error(`Couldn't fetch ${url}: ${error.message}`, {
+          cause: error,
         })
-        pages.push({
-          url,
-          status: response.status,
-          html: await response.text(),
-        })
-      }
+      })
+      pages.push({
+        url,
+        status: response.status,
+        html: await response.text(),
+      })
     }
-    await Promise.all(Array.from({ length: CONCURRENCY }, next))
-    const order = samplePages()
-    return pages.sort((a, b) => order.indexOf(a.url) - order.indexOf(b.url))
-  })()
-  return fetched
+  }
+  await Promise.all(Array.from({ length: CONCURRENCY }, next))
+  const order = samplePages()
+  return pages.sort((a, b) => order.indexOf(a.url) - order.indexOf(b.url))
 }
 
 /** Lists up to `max` items for a failure message, saying how many more there were */

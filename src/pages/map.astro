@@ -5,9 +5,11 @@ import '~/assets/map-icons.css'
 import '~/assets/figure.css'
 import '~/assets/details.css'
 import base from '~/assets/map-base.svg?url'
+import FullSite from '~/components/full-site.astro'
 import Icon from '~/components/icon.astro'
 import { mapPosterAvif, mapPosterJpg } from '~/constants/images'
 import map from '~/constants/map.json'
+import textMaps from '~/constants/map-ascii.json'
 import { t } from '~/i18n'
 import Layout from '~/layouts/Layout.astro'
 import { mapMetadata } from '~/utils/json-ld'
@@ -15,6 +17,7 @@ import { langTag } from '~/utils/language'
 import { defineHref } from '~/utils/strings'
 
 const userLanguage = Astro.locals.userLanguage
+const txt = Astro.locals.txt
 
 const title = t(userLanguage, 'map:1')
 
@@ -49,6 +52,17 @@ const layers = map.layers.map((layer, i) => ({
   places: layer.places as Place[],
   onMap: layer.places.some(place => 'shape' in place),
 }))
+
+const textLayers = layers.map(layer => {
+  const textMap = textMaps.layers.find(
+    ({ name }) => name === map.layers[layer.n - 1].name
+  )
+  return {
+    ...layer,
+    map: textMap?.rows.join('\n'),
+    keys: (textMap?.keys ?? {}) as Record<string, string | undefined>,
+  }
+})
 
 const metadata = mapMetadata(userLanguage, title, layers, {
   src: mapPosterJpg,
@@ -157,253 +171,319 @@ const moves = [
     <article>
       <h1 set:html={t(userLanguage, 'map:1')} />
 
-      <section aria-labelledby="static-map-heading">
-        <h2 id="static-map-heading" set:html={t(userLanguage, 'map:2')} />
-        <figure>
-          <picture>
-            <source srcset={mapPosterAvif} type="image/avif" />
-            <img
-              alt={t(userLanguage, 'map:posterAlt')}
-              class="image-home"
-              src={mapPosterJpg}
-              width="1476"
-              height="1034"
-              fetchpriority="high"
-            />
-          </picture>
-          <figcaption set:html={t(userLanguage, 'map:3')} />
-        </figure>
-      </section>
-
-      <section aria-labelledby="interactive-map-heading">
-        <h2 id="interactive-map-heading" set:html={t(userLanguage, 'map:4')} />
-        <div
-          class="interactive-map"
-          style={`--home-width: ${width}; --home-height: ${height}`}
-        >
-          <a class="skip" href="#places-index-heading">
-            {t(userLanguage, 'map:skipMap')}
-          </a>
-          <div
-            class="map-frame"
-            style={`--x0: ${x0}; --y0: ${y0}; --width: ${width}; --height: ${height}`}
-          >
-            <svg
-              viewBox={map.viewBox}
-              data-extent={map.extent}
-              aria-hidden="true"
-            >
-              <use href={`${base}#land`}></use>
-              <use class="today" href={`${base}#borders`}></use>
-              <use href={`${base}#rivers`}></use>
-              {
-                placesOnMap
-                  .filter(({ place }) => place.shape!.type !== 'point')
-                  .map(({ place, layer }) => (
-                    <use
-                      class={`${place.shape!.type === 'area' ? 'area' : 'journey'} layer-${layer.n}`}
-                      data-place={place.id}
-                      href={`${base}#${place.id.replace('place', 'shape')}`}
-                      fill={place.shape!.fill}
-                      fill-opacity={place.shape!.fillOpacity}
-                    />
-                  ))
-              }
-            </svg>
-            <div class="map-labels today" aria-hidden="true">
-              {
-                map.countries.map(country => (
-                  <span
-                    class="country"
-                    style={`--x: ${country.x}; --y: ${country.y}`}
-                  >
-                    {countryName(country)}
-                  </span>
-                ))
-              }
-              {
-                map.towns.map(town => (
-                  <span
-                    class:list={['town', { major: town.major }]}
-                    style={`--x: ${town.x}; --y: ${town.y}`}
-                  >
-                    {townName(town)}
-                  </span>
-                ))
-              }
-            </div>
-            <div class="map-places">
-              {
-                placesOnMap.map(({ place, layer }) => (
-                  <>
-                    <button
-                      type="button"
-                      class={`${place.shape!.type} layer-${layer.n}`}
-                      popovertarget={place.id}
-                      style={`--x: ${place.shape!.x}; --y: ${place.shape!.y}; --anchor: --${place.id}`}
-                    >
-                      {place.shape!.type === 'point' ? (
-                        <>
-                          <svg aria-hidden="true">
-                            <use href={`${base}#marker-${place.icon}`} />
-                          </svg>
-                          <span class="sr-only">{place.name}</span>
-                        </>
-                      ) : (
-                        place.name
-                      )}
-                    </button>
-                    <div
-                      id={place.id}
-                      class="map-place"
-                      style={`--anchored-to: --${place.id}`}
-                      popover
-                    >
-                      <strong>
+      {
+        txt && (
+          <>
+            <nav aria-label={t(userLanguage, 'map:layers')}>
+              <ul>
+                <li>
+                  <a href="#text-map-today">
+                    {t(userLanguage, 'map:presentDay')}
+                  </a>
+                </li>
+                {layers.map(layer => (
+                  <li>
+                    <a href={`#text-map-${layer.n}`}>{layer.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <p>{t(userLanguage, 'map:textMapKey')}</p>
+            <section aria-labelledby="text-map-today">
+              <h2 id="text-map-today">{t(userLanguage, 'map:presentDay')}</h2>
+              <pre
+                role="img"
+                tabindex="0"
+                aria-label={t(userLanguage, 'map:textMapOf', {
+                  layer: t(userLanguage, 'map:presentDay'),
+                })}
+                set:text={textMaps.overview.join('\n')}
+              />
+            </section>
+            {textLayers.map(layer => (
+              <section aria-labelledby={`text-map-${layer.n}`}>
+                <h2 id={`text-map-${layer.n}`}>{layer.label}</h2>
+                {layer.map && (
+                  <pre
+                    role="img"
+                    tabindex="0"
+                    aria-label={t(userLanguage, 'map:textMapOf', {
+                      layer: layer.label,
+                    })}
+                    set:text={layer.map}
+                  />
+                )}
+                <ul>
+                  {layer.places
+                    .filter(place => !place.route)
+                    .map(place => (
+                      <li id={place.id}>
+                        {layer.keys[place.id] ?? '-'}:{' '}
                         {place.define ? (
                           <a href={defineHref(place.define)}>{place.name}</a>
                         ) : (
                           place.name
                         )}
-                      </strong>
-                      {!place.route && <span>{layer.label}</span>}
-                    </div>
-                  </>
-                ))
-              }
-            </div>
-          </div>
-          <div class="map-controls">
-            <fieldset class="map-layers">
-              <legend class="sr-only">{t(userLanguage, 'map:layers')}</legend>
-              {
-                layers
-                  .filter(layer => layer.onMap)
-                  .map(layer => (
-                    <label>
-                      <input
-                        type="checkbox"
-                        id={`map-layer-${layer.n}`}
-                        checked
-                      />
-                      <span>{layer.label}</span>
-                    </label>
-                  ))
-              }
-              <label>
-                <input type="checkbox" id="map-layer-today" />
-                <span>{t(userLanguage, 'map:presentDay')}</span>
-              </label>
-            </fieldset>
-            <fieldset class="map-view" hidden>
-              <legend class="sr-only">{t(userLanguage, 'map:view')}</legend>
-              <button
-                type="button"
-                class="button"
-                data-zoom="in"
-                aria-label={t(userLanguage, 'map:zoomIn')}
-                aria-keyshortcuts="I"
-                title={`${t(userLanguage, 'map:zoomIn')} (I)`}
+                      </li>
+                    ))}
+                </ul>
+              </section>
+            ))}
+          </>
+        )
+      }
+      <FullSite>
+        <section aria-labelledby="static-map-heading">
+          <h2 id="static-map-heading" set:html={t(userLanguage, 'map:2')} />
+          <figure>
+            <picture>
+              <source srcset={mapPosterAvif} type="image/avif" />
+              <img
+                alt={t(userLanguage, 'map:posterAlt')}
+                class="image-home"
+                src={mapPosterJpg}
+                width="1476"
+                height="1034"
+                fetchpriority="high"
+              />
+            </picture>
+            <figcaption set:html={t(userLanguage, 'map:3')} />
+          </figure>
+        </section>
+
+        <section aria-labelledby="interactive-map-heading">
+          <h2
+            id="interactive-map-heading"
+            set:html={t(userLanguage, 'map:4')}
+          />
+          <div
+            class="interactive-map"
+            style={`--home-width: ${width}; --home-height: ${height}`}
+          >
+            <a class="skip" href="#places-index-heading">
+              {t(userLanguage, 'map:skipMap')}
+            </a>
+            <div
+              class="map-frame"
+              style={`--x0: ${x0}; --y0: ${y0}; --width: ${width}; --height: ${height}`}
+            >
+              <svg
+                viewBox={map.viewBox}
+                data-extent={map.extent}
+                aria-hidden="true"
               >
-                <Icon name="plus" />
-              </button>
-              <button
-                type="button"
-                class="button"
-                data-zoom="out"
-                aria-label={t(userLanguage, 'map:zoomOut')}
-                aria-keyshortcuts="O"
-                title={`${t(userLanguage, 'map:zoomOut')} (O)`}
-              >
-                <Icon name="minus" />
-              </button>
-              <button
-                type="button"
-                class="button"
-                data-zoom="reset"
-                aria-keyshortcuts="R"
-                title={`${t(userLanguage, 'map:reset')} (R)`}
-              >
-                <Icon name="arrowPath" />
-                <span>{t(userLanguage, 'map:reset')}</span>
-              </button>
-              <button
-                type="button"
-                class="button"
-                data-fullscreen
-                data-exit={t(userLanguage, 'map:exitFullScreen')}
-                aria-keyshortcuts="F"
-                title={`${t(userLanguage, 'map:fullScreen')} (F)`}
-              >
-                <Icon name="arrowsPointingOut" />
-                <span>{t(userLanguage, 'map:fullScreen')}</span>
-              </button>
-              {
-                moves.map(({ key, label, icon }) => (
-                  <button
-                    type="button"
-                    class="button"
-                    data-move={key}
-                    aria-label={t(userLanguage, label)}
-                    aria-keyshortcuts={key.toUpperCase()}
-                    title={`${t(userLanguage, label)} (${key.toUpperCase()})`}
-                  >
-                    <Icon name={icon} />
-                  </button>
-                ))
-              }
-              <dl>
+                <use href={`${base}#land`}></use>
+                <use class="today" href={`${base}#borders`}></use>
+                <use href={`${base}#rivers`}></use>
                 {
-                  hints.map(({ term, ...ways }) => (
-                    <div>
-                      <dt>{t(userLanguage, term)}</dt>
-                      <dd>
-                        {Object.entries(ways).map(([pointer, items]) => (
-                          <span
-                            class={`for-${pointer}`}
-                            set:html={orList.format(items)}
-                          />
-                        ))}
-                      </dd>
-                    </div>
+                  placesOnMap
+                    .filter(({ place }) => place.shape!.type !== 'point')
+                    .map(({ place, layer }) => (
+                      <use
+                        class={`${place.shape!.type === 'area' ? 'area' : 'journey'} layer-${layer.n}`}
+                        data-place={place.id}
+                        href={`${base}#${place.id.replace('place', 'shape')}`}
+                        fill={place.shape!.fill}
+                        fill-opacity={place.shape!.fillOpacity}
+                      />
+                    ))
+                }
+              </svg>
+              <div class="map-labels today" aria-hidden="true">
+                {
+                  map.countries.map(country => (
+                    <span
+                      class="country"
+                      style={`--x: ${country.x}; --y: ${country.y}`}
+                    >
+                      {countryName(country)}
+                    </span>
                   ))
                 }
-              </dl>
-            </fieldset>
+                {
+                  map.towns.map(town => (
+                    <span
+                      class:list={['town', { major: town.major }]}
+                      style={`--x: ${town.x}; --y: ${town.y}`}
+                    >
+                      {townName(town)}
+                    </span>
+                  ))
+                }
+              </div>
+              <div class="map-places">
+                {
+                  placesOnMap.map(({ place, layer }) => (
+                    <>
+                      <button
+                        type="button"
+                        class={`${place.shape!.type} layer-${layer.n}`}
+                        popovertarget={place.id}
+                        style={`--x: ${place.shape!.x}; --y: ${place.shape!.y}; --anchor: --${place.id}`}
+                      >
+                        {place.shape!.type === 'point' ? (
+                          <>
+                            <svg aria-hidden="true">
+                              <use href={`${base}#marker-${place.icon}`} />
+                            </svg>
+                            <span class="sr-only">{place.name}</span>
+                          </>
+                        ) : (
+                          place.name
+                        )}
+                      </button>
+                      <div
+                        id={place.id}
+                        class="map-place"
+                        style={`--anchored-to: --${place.id}`}
+                        popover
+                      >
+                        <strong>
+                          {place.define ? (
+                            <a href={defineHref(place.define)}>{place.name}</a>
+                          ) : (
+                            place.name
+                          )}
+                        </strong>
+                        {!place.route && <span>{layer.label}</span>}
+                      </div>
+                    </>
+                  ))
+                }
+              </div>
+            </div>
+            <div class="map-controls">
+              <fieldset class="map-layers">
+                <legend class="sr-only">{t(userLanguage, 'map:layers')}</legend>
+                {
+                  layers
+                    .filter(layer => layer.onMap)
+                    .map(layer => (
+                      <label>
+                        <input
+                          type="checkbox"
+                          id={`map-layer-${layer.n}`}
+                          checked
+                        />
+                        <span>{layer.label}</span>
+                      </label>
+                    ))
+                }
+                <label>
+                  <input type="checkbox" id="map-layer-today" />
+                  <span>{t(userLanguage, 'map:presentDay')}</span>
+                </label>
+              </fieldset>
+              <fieldset class="map-view" hidden>
+                <legend class="sr-only">{t(userLanguage, 'map:view')}</legend>
+                <button
+                  type="button"
+                  class="button"
+                  data-zoom="in"
+                  aria-label={t(userLanguage, 'map:zoomIn')}
+                  aria-keyshortcuts="I"
+                  title={`${t(userLanguage, 'map:zoomIn')} (I)`}
+                >
+                  <Icon name="plus" />
+                </button>
+                <button
+                  type="button"
+                  class="button"
+                  data-zoom="out"
+                  aria-label={t(userLanguage, 'map:zoomOut')}
+                  aria-keyshortcuts="O"
+                  title={`${t(userLanguage, 'map:zoomOut')} (O)`}
+                >
+                  <Icon name="minus" />
+                </button>
+                <button
+                  type="button"
+                  class="button"
+                  data-zoom="reset"
+                  aria-keyshortcuts="R"
+                  title={`${t(userLanguage, 'map:reset')} (R)`}
+                >
+                  <Icon name="arrowPath" />
+                  <span>{t(userLanguage, 'map:reset')}</span>
+                </button>
+                <button
+                  type="button"
+                  class="button"
+                  data-fullscreen
+                  data-exit={t(userLanguage, 'map:exitFullScreen')}
+                  aria-keyshortcuts="F"
+                  title={`${t(userLanguage, 'map:fullScreen')} (F)`}
+                >
+                  <Icon name="arrowsPointingOut" />
+                  <span>{t(userLanguage, 'map:fullScreen')}</span>
+                </button>
+                {
+                  moves.map(({ key, label, icon }) => (
+                    <button
+                      type="button"
+                      class="button"
+                      data-move={key}
+                      aria-label={t(userLanguage, label)}
+                      aria-keyshortcuts={key.toUpperCase()}
+                      title={`${t(userLanguage, label)} (${key.toUpperCase()})`}
+                    >
+                      <Icon name={icon} />
+                    </button>
+                  ))
+                }
+                <dl>
+                  {
+                    hints.map(({ term, ...ways }) => (
+                      <div>
+                        <dt>{t(userLanguage, term)}</dt>
+                        <dd>
+                          {Object.entries(ways).map(([pointer, items]) => (
+                            <span
+                              class={`for-${pointer}`}
+                              set:html={orList.format(items)}
+                            />
+                          ))}
+                        </dd>
+                      </div>
+                    ))
+                  }
+                </dl>
+              </fieldset>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section aria-labelledby="places-index-heading">
-        <h2 id="places-index-heading">
-          {t(userLanguage, 'map:indexOfPlaces')}
-        </h2>
-        {
-          layers.map(layer => (
-            <details>
-              <summary>{layer.label}</summary>
-              <ul>
-                {layer.places
-                  .filter(place => !place.route)
-                  .map(place => (
-                    <li>
-                      {place.define ? (
-                        <>
-                          <svg class="marker" aria-hidden="true">
-                            <use href={`${base}#marker-${place.icon}`} />
-                          </svg>
-                          <a href={defineHref(place.define)}>{place.name}</a>
-                        </>
-                      ) : (
-                        place.name
-                      )}
-                    </li>
-                  ))}
-              </ul>
-            </details>
-          ))
-        }
-      </section>
+        <section aria-labelledby="places-index-heading">
+          <h2 id="places-index-heading">
+            {t(userLanguage, 'map:indexOfPlaces')}
+          </h2>
+          {
+            layers.map(layer => (
+              <details>
+                <summary>{layer.label}</summary>
+                <ul>
+                  {layer.places
+                    .filter(place => !place.route)
+                    .map(place => (
+                      <li>
+                        {place.define ? (
+                          <>
+                            <svg class="marker" aria-hidden="true">
+                              <use href={`${base}#marker-${place.icon}`} />
+                            </svg>
+                            <a href={defineHref(place.define)}>{place.name}</a>
+                          </>
+                        ) : (
+                          place.name
+                        )}
+                      </li>
+                    ))}
+                </ul>
+              </details>
+            ))
+          }
+        </section>
+      </FullSite>
     </article>
   </main>
 

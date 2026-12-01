@@ -1,6 +1,8 @@
 export interface SiteMetaData {
   /** The site's name, used in HTML and JSON+LD */
   title: string
+  /** The text-only site's name, used in its HTML titles */
+  txtTitle: string
   /** The site's description, used in HTML and JSON+LD */
   description: string
   /** The full URL it is served from, without a trailing slash */
@@ -46,6 +48,7 @@ export interface SiteMetaData {
 
 export const siteMetaData: SiteMetaData = {
   title: 'SuttaCentral.now',
+  txtTitle: 'SuttaCentral Text',
   description: 'A fast and minimal alternative frontend for SuttaCentral.net',
   origin: 'https://suttacentral.now',
   repository: {
@@ -60,7 +63,8 @@ export const siteMetaData: SiteMetaData = {
     attributes: {
       async: true,
       'data-website-id': '1e65129e-1d78-4a78-a6d2-a339152f9a1d',
-      'data-domains': 'suttacentral.now,www.suttacentral.now',
+      'data-domains':
+        'suttacentral.now,www.suttacentral.now,txt.suttacentral.now',
       'data-exclude-search': 'true',
       'data-exclude-hash': 'true',
     },

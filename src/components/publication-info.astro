@@ -8,6 +8,10 @@ const edition = data.edition?.[0] ?? {}
 const license = data.license ?? {}
 
 const userLanguage = Astro.locals.userLanguage
+const txt = Astro.locals.txt
+const Info = txt ? 'section' : 'article'
+const Title = txt ? 'h2' : 'h1'
+const Heading = txt ? 'h3' : 'h2'
 
 type Row = {
   label: string
@@ -128,14 +132,20 @@ const sections = (
   .filter(([, rows]) => rows.length) as [string, Row[]][]
 ---
 
-<article id="info" popover>
-  <h1>{t(userLanguage, 'publication:title')}</h1>
+<Info
+  id={txt ? undefined : 'info'}
+  popover={!txt}
+  aria-labelledby={txt ? 'publication-info' : undefined}
+>
+  <Title id={txt ? 'publication-info' : undefined}>
+    {t(userLanguage, 'publication:title')}
+  </Title>
 
   <div about={data.source_url || undefined}>
     {
       sections.map(([heading, rows]) => (
         <section>
-          <h2 class="sr-only">{t(userLanguage, heading)}</h2>
+          <Heading class="sr-only">{t(userLanguage, heading)}</Heading>
           <dl>
             {rows.map(({ label, value, property, type }) => (
               <>
@@ -164,7 +174,7 @@ const sections = (
       filled
     ) && (
       <section>
-        <h2>{t(userLanguage, 'publication:license')}</h2>
+        <Heading>{t(userLanguage, 'publication:license')}</Heading>
         {filled(license.license_type) && (
           <p property="dc:rights">{license.license_type}</p>
         )}
@@ -181,4 +191,4 @@ const sections = (
       </section>
     )
   }
-</article>
+</Info>

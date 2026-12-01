@@ -1,0 +1,59 @@
+:root {
+  color-scheme: light dark;
+  color: CanvasText;
+  background-color: Canvas;
+}
+
+body {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+header ol {
+  padding: 0;
+}
+
+header li {
+  display: inline;
+}
+
+header li + li::before {
+  content: ' / ';
+  content: ' / ' / '';
+}
+
+.root-title {
+  display: flex;
+  flex-direction: column;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+pre {
+  overflow-x: auto;
+  line-height: 1.2;
+}
+
+/* The browsers' own buttons fall short of 7:1 in dark mode */
+@media (prefers-contrast: more) {
+  button {
+    color: CanvasText;
+    background-color: Canvas;
+    border: 1px solid;
+  }
+}
+
+@media print {
+  header,
+  #site-pages,
+  body > footer,
+  body > .skip {
+    display: none;
+  }
+}

@@ -20,6 +20,7 @@ if (queryTerm) {
 
 const { term } = Astro.params
 const userLanguage = Astro.locals.userLanguage
+const txt = Astro.locals.txt
 
 let dictionaryData = []
 let similarData = [[]]
@@ -135,13 +136,22 @@ const dictionaryCount = t(
                     {entry.dictname === 'dpd' && (
                       <>
                         {' '}
-                        <a
-                          href={`https://dpdict.net/?q=${term}`}
-                          rel="external"
-                          aria-label={t(userLanguage, 'dictionary:inDPD', {
-                            term,
-                          })}
-                        />
+                        {txt ? (
+                          <a
+                            href={`https://dpdict.net/?q=${term}`}
+                            rel="external"
+                          >
+                            {t(userLanguage, 'dictionary:inDPD', { term })}
+                          </a>
+                        ) : (
+                          <a
+                            href={`https://dpdict.net/?q=${term}`}
+                            rel="external"
+                            aria-label={t(userLanguage, 'dictionary:inDPD', {
+                              term,
+                            })}
+                          />
+                        )}
                       </>
                     )}
                   </dt>
@@ -219,7 +229,10 @@ const dictionaryCount = t(
           />
           <button
             aria-label={t(userLanguage, 'dictionary:define')}
-            type="submit"><Icon name="magnifyingGlass" mini /></button
+            type="submit"
+            ><Icon name="magnifyingGlass" mini />{
+              txt && t(userLanguage, 'dictionary:define')
+            }</button
           >
         </form>
         {

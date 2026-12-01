@@ -7,6 +7,7 @@ import { RENDER_TIME } from '~/utils/render-time'
 const pathname = Astro.originPathname.replace(/\/$/, '') + Astro.url.search
 
 const userLanguage = Astro.locals.userLanguage
+const txt = Astro.locals.txt
 ---
 
 <footer>
@@ -15,6 +16,16 @@ const userLanguage = Astro.locals.userLanguage
     {t(userLanguage, 'footer:viewPageOn')}
     <a href={`${SC_ORIGIN}${pathname}`} rel="external">SuttaCentral.net</a>
   </p>
+  {
+    txt && (
+      <p>
+        {t(userLanguage, 'footer:textOnly')}
+        <a href={`${siteMetaData.origin}${pathname}`}>
+          {t(userLanguage, 'footer:goToFullSite')}
+        </a>
+      </p>
+    )
+  }
   <p>{t(userLanguage, 'footer:renderedIn').replace('{time}', RENDER_TIME)}</p>
   <ul>
     <li>

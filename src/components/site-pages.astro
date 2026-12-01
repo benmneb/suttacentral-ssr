@@ -5,37 +5,42 @@ import { t } from '~/i18n'
 const userLanguage = Astro.locals.userLanguage
 
 const currentPath = Astro.url.pathname.replace(/\/$/, '')
+const txt = Astro.locals.txt
+const Group = txt ? 'details' : Fragment
 ---
 
 <nav
   id="site-pages"
-  popover
+  popover={!txt}
   aria-label={t(userLanguage, 'interface:sitePages')}
 >
-  {
-    siteMap.map(({ label, pages }) => (
-      <section>
-        <h2>{t(userLanguage, label)}</h2>
-        <ul>
-          {pages.map(({ href, label }) => (
-            <li>
-              <Fragment set:html={pageIcons[href]} />
-              {currentPath === href ? (
-                <span aria-current="page">{t(userLanguage, label)}</span>
-              ) : (
-                <a
-                  href={href}
-                  rel={href.startsWith('http') ? 'external' : undefined}
-                >
-                  {t(userLanguage, label)}
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))
-  }
+  <Group>
+    {txt && <summary>{t(userLanguage, 'interface:sitePages')}</summary>}
+    {
+      siteMap.map(({ label, pages }) => (
+        <section>
+          <h2>{t(userLanguage, label)}</h2>
+          <ul>
+            {pages.map(({ href, label }) => (
+              <li>
+                {!txt && <Fragment set:html={pageIcons[href]} />}
+                {currentPath === href ? (
+                  <span aria-current="page">{t(userLanguage, label)}</span>
+                ) : (
+                  <a
+                    href={href}
+                    rel={href.startsWith('http') ? 'external' : undefined}
+                  >
+                    {t(userLanguage, label)}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </Group>
 </nav>
 
 <style>

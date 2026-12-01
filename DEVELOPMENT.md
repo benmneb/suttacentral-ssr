@@ -46,6 +46,20 @@ Listen is text-to-speech via the browser's [Web Speech API](https://developer.mo
 pnpm build-map
 ```
 
+On [SuttaCentral Text](#suttacentral-text) the map is drawn in characters instead, one map per layer, from the committed SVG and map data. Run this after `pnpm build-map`:
+
+```sh
+pnpm build-ascii-map
+```
+
+## SuttaCentral Text
+
+`txt.suttacentral.now` serves every page at the same path for text browsers such as Lynx and w3m, with one small inline stylesheet and no JS but the analytics. It's the same Worker and the same pages, so a fix to a page fixes both. The middleware sets `Astro.locals.txt` from the host, and on txt passes each page through Cloudflare's `HTMLRewriter`, which drops the stylesheets, scripts, popovers, icons and images. Astro puts a page's CSS and scripts in its `<head>` at build time, so they can't be left out as it renders.
+
+What would otherwise need CSS or JS has a plain version on txt: the site pages menu is a `<details>` above the footer, the header has a search box, a text shows only its text, with a table of contents and its publication details, and the map is text. Markup only the full site needs goes in [`<FullSite>`](src/components/full-site.astro) (not a `{!txt && …}` around existing markup, as Prettier then formats it as JSX and adds whitespace the page shows) so it isn't rendered for txt.
+
+`txt.localhost` works in browsers and in `pnpm test`. Lynx and w3m may not find it, so for them run `PUBLIC_TXT=1 pnpm dev` and every page on `localhost` is txt.
+
 ## Sitemap
 
 Every page is rendered on request, so the build has no list of pages to make a sitemap from. The sitemaps are generated from SuttaCentral's API and committed instead:
@@ -76,6 +90,12 @@ Every page is rendered from SuttaCentral's API as it's requested, so a change in
 ```sh
 TEST_PAGES=/mn1/en/sujato,/about pnpm test
 TEST_ORIGIN=http://localhost:4321 pnpm test
+```
+
+[`tests/txt.test.ts`](tests/txt.test.ts) checks that SuttaCentral Text leaves out what it should and that the full site is untouched. To run every test against SuttaCentral Text instead:
+
+```sh
+TEST_TXT=1 pnpm test
 ```
 
 ## Internationalisation

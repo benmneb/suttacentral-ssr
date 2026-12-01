@@ -23,6 +23,7 @@ const pathname = Astro.url.pathname
 const isSearchPage = pathname.startsWith('/search')
 
 const userLanguage = Astro.locals.userLanguage
+const txt = Astro.locals.txt
 ---
 
 <form action="/search" method="get" role="search">
@@ -43,7 +44,9 @@ const userLanguage = Astro.locals.userLanguage
       value={query}
     />
     <button aria-label={t(userLanguage, 'search:search')} type="submit"
-      ><Icon name="magnifyingGlass" mini /></button
+      ><Icon name="magnifyingGlass" mini />{
+        txt && t(userLanguage, 'search:search')
+      }</button
     >
     {
       inDialog && (
