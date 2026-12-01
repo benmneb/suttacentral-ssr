@@ -22,6 +22,8 @@ export default defineConfig({
     plugins: [tailwindcss()],
     // Vite 7s targets, as Vite 8s drop fallbacks like 100vh before 100svh
     build: {
+      // undefined keeps the 4 KB default for CSS and images
+      assetsInlineLimit: file => (file.endsWith('.js') ? false : undefined),
       cssTarget: ['chrome107', 'edge107', 'firefox104', 'safari16'],
     },
     css: {
