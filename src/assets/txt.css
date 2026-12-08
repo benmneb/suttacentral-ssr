@@ -38,6 +38,10 @@ input {
   font: inherit;
 }
 
+form[role='search'] > fieldset:first-of-type {
+  border: none;
+}
+
 /* Opacity too, as Firefox fades placeholders */
 @supports (color: color-mix(in srgb, red, blue)) {
   ::placeholder {
