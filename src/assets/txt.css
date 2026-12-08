@@ -12,15 +12,18 @@ body {
   overflow-wrap: break-word;
 }
 
-header ol {
+header ol,
+body > footer ul {
   padding: 0;
 }
 
-header li {
+header li,
+body > footer li {
   display: inline;
 }
 
-header li + li::before {
+header li + li::before,
+body > footer li + li::before {
   content: ' / ';
   content: ' / ' / '';
 }
