@@ -12,17 +12,24 @@ body {
   overflow-wrap: break-word;
 }
 
-header ol,
+article > header > ul,
+section > header > ul {
+  list-style: none;
+}
+
+article > header > ul,
+section > header > ul,
+body > header ol,
 body > footer ul {
   padding: 0;
 }
 
-header li,
+body > header li,
 body > footer li {
   display: inline;
 }
 
-header li + li::before,
+body > header li + li::before,
 body > footer li + li::before {
   content: ' / ';
   content: ' / ' / '';
