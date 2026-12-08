@@ -1070,7 +1070,7 @@ for (const { level, isTitle } of toc) {
 type TocNode = TocEntry & { children: TocNode[] }
 
 /** The contents as nested lists, for txt, which has no CSS to indent a flat one */
-function nestedTocHtml(entries: TocEntry[]) {
+function nestedTocHtml(entries: TocEntry[], lang: string) {
   const top: TocNode[] = []
   const open: TocNode[] = []
   for (const entry of entries) {
@@ -1079,14 +1079,14 @@ function nestedTocHtml(entries: TocEntry[]) {
     ;(open.at(-1)?.children ?? top).push(node)
     open.push(node)
   }
-  const list = (nodes: TocNode[]): string =>
-    `<ol>${nodes
+  const list = (nodes: TocNode[], attrs = ''): string =>
+    `<ol${attrs}>${nodes
       .map(
         ({ href, html, children }) =>
           `<li><a href="${href}">${html}</a>${children.length ? list(children) : ''}</li>`
       )
       .join('')}</ol>`
-  return list(top)
+  return list(top, ` lang="${lang}"`)
 }
 
 const textLang = langTag(
@@ -1954,11 +1954,12 @@ const metadata = textMetadata(userLanguage, {
   <main style={hasParallels ? `--parallel-lanes: ${lanes.length}` : undefined}>
     {
       txt && toc.length > 0 && (
-        <nav
-          aria-label={t(userLanguage, 'interface:tableOfContent')}
-          lang={textLang}
-          set:html={nestedTocHtml(toc)}
-        />
+        <nav aria-label={t(userLanguage, 'interface:tableOfContent')}>
+          <details>
+            <summary>{t(userLanguage, 'interface:tableOfContent')}</summary>
+            <Fragment set:html={nestedTocHtml(toc, textLang)} />
+          </details>
+        </nav>
       )
     }
     {
