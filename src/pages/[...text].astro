@@ -2195,11 +2195,19 @@ const metadata = textMetadata(userLanguage, {
       }
     </div>
   </nav>
-  {txt && hasPublicationInfo && <PublicationInfo entry={publicationData} />}
   {
-    txt && txtLegacyFooter && (
-      <section aria-label={t(userLanguage, 'publication:title')}>
-        <Fragment set:html={txtLegacyFooter} />
+    txt && (hasPublicationInfo || txtLegacyFooter) && (
+      <section aria-labelledby="publication-info">
+        {hasPublicationInfo ? (
+          <PublicationInfo entry={publicationData} />
+        ) : (
+          <details>
+            <summary id="publication-info">
+              {t(userLanguage, 'publication:publicationDetails')}
+            </summary>
+            <Fragment set:html={txtLegacyFooter} />
+          </details>
+        )}
       </section>
     )
   }
