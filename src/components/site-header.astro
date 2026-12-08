@@ -58,8 +58,13 @@ const localisedCrumbs = breadcrumbs?.map(c => ({
   {
     txt && !pathname.startsWith('/search') && (
       <form action="/search" method="get" role="search">
-        <label for="site-search">{t(userLanguage, 'search:search')}</label>
-        <input id="site-search" type="search" name="query" required />
+        <input
+          type="search"
+          name="query"
+          aria-label={t(userLanguage, 'search:search')}
+          placeholder={t(userLanguage, 'search:search')}
+          required
+        />
         <button type="submit">{t(userLanguage, 'search:search')}</button>
       </form>
     )

@@ -38,6 +38,14 @@ input {
   font: inherit;
 }
 
+/* Opacity too, as Firefox fades placeholders */
+@supports (color: color-mix(in srgb, red, blue)) {
+  ::placeholder {
+    color: color-mix(in srgb, CanvasText 70%, Canvas);
+    opacity: 1;
+  }
+}
+
 pre {
   overflow-x: auto;
   line-height: 1.2;

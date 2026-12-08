@@ -28,12 +28,10 @@ const txt = Astro.locals.txt
 
 <form action="/search" method="get" role="search">
   <fieldset>
-    <label for="search-input" class="sr-only"
-      >{t(userLanguage, 'search:search')}</label
-    >
     <input
       id="search-input"
       type="search"
+      aria-label={t(userLanguage, 'search:search')}
       placeholder={`${t(userLanguage, 'search:search')}…`}
       autocomplete="off"
       autocorrect="off"
