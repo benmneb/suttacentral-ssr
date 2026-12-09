@@ -6,6 +6,7 @@ import Layout from '~/layouts/Layout.astro'
 import { sitePageMetadata } from '~/utils/json-ld'
 
 const userLanguage = Astro.locals.userLanguage
+const txt = Astro.locals.txt
 
 const { lang } = Astro.params
 
@@ -81,7 +82,7 @@ const metadata = sitePageMetadata(userLanguage, `/languages/${lang}`, title, {
       {
         percent && (
           <figure>
-            <PieChart percent={percent} />
+            {txt ? <p>{percent}%</p> : <PieChart percent={percent} />}
             <figcaption
               set:html={t(userLanguage, 'languages:percentageOfOriginalTexts', {
                 lang: name,
