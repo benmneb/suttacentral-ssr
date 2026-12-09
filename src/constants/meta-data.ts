@@ -27,13 +27,17 @@ export interface SiteMetaData {
     shareUrl?: string
   } | null
   /**
-   * The repository and Codeberg-compatible API hosting the offline releases.
+   * The repository hosting the offline releases, and a GitHub-compatible API
+   * with a mirror of them.
    * Omit or set to null to hide the offline downloads.
    */
   offline?: {
     /** The repository hosting the offline release assets */
     repo: string
-    /** Codeberg-compatible API, used to find the latest release */
+    /**
+     * Used to find the latest release, authed by the GITHUB_RELEASES_TOKEN secret if set.
+     * Not Codeberg, which denies Cloudflare Workers
+     */
     api: string
   } | null
   /** A URL for your accessibility statement, linked in the footer */
@@ -72,7 +76,7 @@ export const siteMetaData: SiteMetaData = {
   },
   offline: {
     repo: 'https://codeberg.org/benmneb/suttacentral-static',
-    api: 'https://codeberg.org/api/v1/repos/benmneb/suttacentral-static',
+    api: 'https://api.github.com/repos/benmneb/suttacentral-static',
   },
   // accessibility:
   //   'https://git.sr.ht/~benmneb/suttacentral-ssr/tree/main/item/ACCESSIBILITY.md#accessibility',

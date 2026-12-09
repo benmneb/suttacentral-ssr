@@ -13,3 +13,10 @@ declare namespace App {
     hans?: boolean
   }
 }
+
+declare namespace Cloudflare {
+  interface Env {
+    /** A read-only token, as GitHub rate-limits Workers IPs without one */
+    GITHUB_RELEASES_TOKEN?: string
+  }
+}

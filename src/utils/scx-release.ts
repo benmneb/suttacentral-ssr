@@ -1,4 +1,4 @@
-import { waitUntil } from 'cloudflare:workers'
+import { env, waitUntil } from 'cloudflare:workers'
 import { marked } from 'marked'
 import { siteMetaData } from '~/constants/meta-data'
 
@@ -23,18 +23,17 @@ export interface ScxRelease {
   details: Record<AssetKind, string[]>
 }
 
-interface CodebergAsset {
+interface ApiAsset {
   name: string
   size: number
   created_at: string
-  browser_download_url: string
 }
 
-interface CodebergRelease {
+interface ApiRelease {
   tag_name: string
   published_at: string
   body: string
-  assets: CodebergAsset[]
+  assets: ApiAsset[]
 }
 
 const MAX_AGE = 60 * 60
@@ -63,7 +62,10 @@ const MAC_ARCH_NAMES: Record<string, string> = {
 }
 
 /** A file's kind, platform and format, from a name like scx_app-1.8.1-macos_aarch64.dmg */
-function parseAsset(asset: CodebergAsset): ScxAsset & { kind: AssetKind } {
+function parseAsset(
+  asset: ApiAsset,
+  tag: string
+): ScxAsset & { kind: AssetKind } {
   const { name } = asset
   const format = name.match(/(\.tar\.\w+|\.\w+)$/)?.[1] ?? ''
   const stem = name.slice(0, name.length - format.length)
@@ -90,7 +92,7 @@ function parseAsset(asset: CodebergAsset): ScxAsset & { kind: AssetKind } {
   return {
     kind,
     name,
-    url: asset.browser_download_url,
+    url: `${siteMetaData.offline!.repo}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(name)}`,
     platform,
     format,
     size: asset.size,
@@ -106,7 +108,7 @@ function detailsKind(summary: string): AssetKind | undefined {
   return 'other'
 }
 
-function parseRelease(release: CodebergRelease): ScxRelease {
+function parseRelease(release: ApiRelease): ScxRelease {
   const assets: ScxRelease['assets'] = {
     archive: [],
     app: [],
@@ -115,7 +117,7 @@ function parseRelease(release: CodebergRelease): ScxRelease {
   }
   const checksums: ScxAsset[] = []
   for (const asset of release.assets) {
-    const { kind, ...parsed } = parseAsset(asset)
+    const { kind, ...parsed } = parseAsset(asset, release.tag_name)
     if (asset.name.startsWith('SHA256SUMS')) checksums.push(parsed)
     else assets[kind].push(parsed)
   }
@@ -158,11 +160,17 @@ async function fetchRelease(releaseUrl: string): Promise<ScxRelease> {
   if (cached) return parseRelease(await cached.json())
 
   const response = await fetch(releaseUrl, {
-    headers: { Accept: 'application/json' },
+    headers: {
+      Accept: 'application/json',
+      'User-Agent': siteMetaData.offline!.repo,
+      ...(env.GITHUB_RELEASES_TOKEN && {
+        Authorization: `Bearer ${env.GITHUB_RELEASES_TOKEN}`,
+      }),
+    },
     signal: AbortSignal.timeout(5000),
   })
   if (!response.ok) throw new Error(`${response.status} for ${releaseUrl}`)
-  const data: CodebergRelease = await response.json()
+  const data: ApiRelease = await response.json()
   const release = parseRelease(data)
   if (cache) {
     const copy = new Response(JSON.stringify(data), {
@@ -181,8 +189,8 @@ let lastGood: ScxRelease | undefined
 let fetchedAt = 0
 
 /**
- * The latest SuttaCentral Express release on Codeberg, or the last one fetched
- * if Codeberg is down. Kept for an hour per worker instance and per data centre
+ * The latest SuttaCentral Express release, or the last one fetched if the API
+ * is down. Kept for an hour per worker instance and per data centre
  */
 export async function getScxRelease(): Promise<ScxRelease | undefined> {
   if (!siteMetaData.offline) return
@@ -191,7 +199,10 @@ export async function getScxRelease(): Promise<ScxRelease | undefined> {
   if (!release || Date.now() - fetchedAt > MAX_AGE * 1000) {
     fetchedAt = Date.now()
     release = fetchRelease(releaseUrl)
-    release.catch(() => (release = undefined))
+    release.catch(error => {
+      console.error(error)
+      release = undefined
+    })
   }
   try {
     lastGood = await release
