@@ -74,8 +74,8 @@ export const siteMetaData: SiteMetaData = {
     repo: 'https://codeberg.org/benmneb/suttacentral-static',
     api: 'https://codeberg.org/api/v1/repos/benmneb/suttacentral-static',
   },
-  accessibility:
-    'https://git.sr.ht/~benmneb/suttacentral-ssr/tree/main/item/ACCESSIBILITY.md#accessibility',
+  // accessibility:
+  //   'https://git.sr.ht/~benmneb/suttacentral-ssr/tree/main/item/ACCESSIBILITY.md#accessibility',
   feedback: 'mailto:feedback@suttacentral.now',
   maintainer: { name: 'sankhato', url: 'https://sr.ht/~benmneb' },
   ogImage: '/og-image2.jpg',

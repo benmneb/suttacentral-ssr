@@ -42,11 +42,15 @@ const txt = Astro.locals.txt
         </li>
       )
     }
-    <li>
-      <a href={siteMetaData.accessibility} rel="external"
-        >{t(userLanguage, 'footer:accessibility')}</a
-      >
-    </li>
+    {
+      siteMetaData.accessibility && (
+        <li>
+          <a href={siteMetaData.accessibility} rel="external">
+            {t(userLanguage, 'footer:accessibility')}
+          </a>
+        </li>
+      )
+    }
     <li>
       <a href={siteMetaData.feedback}
         >{t(userLanguage, 'footer:sendFeedback')}</a
