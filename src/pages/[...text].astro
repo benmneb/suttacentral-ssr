@@ -1204,11 +1204,10 @@ const metadata = textMetadata(userLanguage, {
             id="views-menu"
           >
             {
-              Object.keys(
-                (isRootText
-                  ? bilaraData.variant_text
-                  : bilaraData.comment_text) || {}
-              ).length > 0 && (
+              [
+                bilaraData.variant_text,
+                !isRootText && bilaraData.comment_text,
+              ].some(notes => Object.values(notes || {}).some(Boolean)) && (
                 <>
                   <li>
                     <label for="commenter">
