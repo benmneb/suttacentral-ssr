@@ -28,7 +28,7 @@ const guides = (uid && pitakaGuides[uid]) || []
             <Fragment set:html={pageIcons[href] ?? icon('academicCap')} />
             <cite>{t(userLanguage, `${label}:1`)}</cite>
           </a>
-          <span>{t(userLanguage, `${label}:2`)}</span>
+          <div>{t(userLanguage, `${label}:2`)}</div>
         </li>
       ))}
       {edition && (
@@ -37,10 +37,10 @@ const guides = (uid && pitakaGuides[uid]) || []
             <Icon name="bookOpen" />
             <cite>{edition.title}</cite>
           </a>
-          <span>{edition.creator}</span>
-          <span class="tagline">
+          <div>{edition.creator}</div>
+          <div class="tagline">
             {t(userLanguage, 'interface:suttaCentralEdition')}
-          </span>
+          </div>
         </li>
       )}
     </ul>
@@ -77,8 +77,7 @@ const guides = (uid && pitakaGuides[uid]) || []
     margin-inline-end: 0.375rem;
   }
 
-  span {
-    display: block;
+  div {
     color: var(--text-color-secondary);
   }
 
