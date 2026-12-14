@@ -1,10 +1,12 @@
 ---
 import FullSite from '~/components/full-site.astro'
 import Icon from '~/components/icon.astro'
+import { siteMetaData } from '~/constants/meta-data'
 import { t } from '~/i18n'
 
 const { breadcrumbs } = Astro.props
 const pathname = Astro.url.pathname
+const fullSitePath = Astro.originPathname.replace(/\/$/, '') + Astro.url.search
 
 const userLanguage = Astro.locals.userLanguage
 const txt = Astro.locals.txt
@@ -56,17 +58,27 @@ const localisedCrumbs = breadcrumbs?.map(c => ({
     </ol>
   </nav>
   {
-    txt && !pathname.startsWith('/search') && (
-      <form action="/search" method="get" role="search">
-        <input
-          type="search"
-          name="query"
-          aria-label={t(userLanguage, 'search:search')}
-          placeholder={t(userLanguage, 'search:search')}
-          required
-        />
-        <button type="submit">{t(userLanguage, 'search:search')}</button>
-      </form>
+    txt && (
+      <>
+        <p>
+          {t(userLanguage, 'footer:textOnly')}
+          <a href={`${siteMetaData.origin}${fullSitePath}`}>
+            {t(userLanguage, 'footer:goToFullSite')}
+          </a>
+        </p>
+        {!pathname.startsWith('/search') && (
+          <form action="/search" method="get" role="search">
+            <input
+              type="search"
+              name="query"
+              aria-label={t(userLanguage, 'search:search')}
+              placeholder={t(userLanguage, 'search:search')}
+              required
+            />
+            <button type="submit">{t(userLanguage, 'search:search')}</button>
+          </form>
+        )}
+      </>
     )
   }
   <FullSite>
