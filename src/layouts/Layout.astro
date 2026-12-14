@@ -1,7 +1,7 @@
 ---
 import '~/assets/_legacy_support.css'
 import '~/assets/global.css'
-import txtCss from '~/assets/txt.css?raw'
+import txtCss from '~/assets/txt.css?inline'
 import SearchForm from '~/components/search-form.astro'
 import SiteFooter from '~/components/site-footer.astro'
 import SiteHeader from '~/components/site-header.astro'
@@ -132,7 +132,10 @@ const externalLinkAlt = JSON.stringify(
     <meta name="twitter:image" content={imageUrl} />
     {
       txt ? (
-        <style is:inline data-keep set:html={txtCss} />
+        <>
+          <meta name="color-scheme" content="light dark" />
+          <style is:inline data-keep set:html={txtCss} />
+        </>
       ) : (
         <style
           is:inline
