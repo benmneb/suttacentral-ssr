@@ -35,7 +35,7 @@ export function stripForTxt(response: Response): Response {
     .on('img', remove)
     .on('picture', remove)
     // Not with an id, which an aria-labelledby may name
-    .on('span[aria-hidden="true"]:not([id])', remove)
+    .on('span[aria-hidden="true"]:not([id]):not([data-keep])', remove)
     .on('[style]', { element: el => void el.removeAttribute('style') })
     .on('noscript', { element: el => el.removeAndKeepContent() })
     .on('figure', { element: el => el.removeAndKeepContent() })

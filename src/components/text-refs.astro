@@ -34,14 +34,16 @@ const parts: { text: string; title?: string; className?: string }[] = [
 ].filter(part => part.text)
 
 // No space before a ∙, so a line only wraps after one
+const dot = Astro.locals.txt
+  ? '&nbsp;<span aria-hidden="true" data-keep>∙</span> '
+  : '<span aria-hidden="true">∙</span> '
 const html = parts
   .map(({ text, title, className }, i) => {
-    const dot = i ? '<span aria-hidden="true">∙</span> ' : ''
     const pageIcon = className === 'volpages' ? icon('bookOpen') : ''
     const value = title
       ? `<span title="${title}"><span class="sr-only">${title}: </span>${pageIcon}${text}</span>`
       : text
-    return `<span${className ? ` class="${className}"` : ''}>${dot}${value}</span>`
+    return `<span${className ? ` class="${className}"` : ''}>${i ? dot : ''}${value}</span>`
   })
   .join('')
 ---

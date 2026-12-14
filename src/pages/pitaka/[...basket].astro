@@ -14,6 +14,8 @@ const { pathname } = Astro.url
 const uid = pathname?.split('/').pop()?.toLowerCase()
 
 const userLanguage = Astro.locals.userLanguage
+const txt = Astro.locals.txt
+const txtDot = '&nbsp;<span aria-hidden="true" data-keep>∙</span>'
 
 const fetchesLeft = new AbortController()
 const { signal } = fetchesLeft
@@ -149,8 +151,12 @@ function cardDetails(child: any) {
                 </h2>
                 {(!!range || !!root || !!translated) && (
                   <p class="card-details">
-                    {!!range && <span class="range">{range}</span>}
-                    {!!root && <span>{root}</span>}
+                    {!!range &&
+                      // prettier-ignore
+                      <span class="range">{range}{txt && (!!root || !!translated) && <Fragment set:html={txtDot} />}</span>}
+                    {!!root &&
+                      // prettier-ignore
+                      <span>{root}{txt && !!translated && <Fragment set:html={txtDot} />}</span>}
                     {!!root && !!translated && <Icon name="arrowRight" />}
                     {!!translated && (
                       <>
