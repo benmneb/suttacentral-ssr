@@ -11,8 +11,7 @@ import { fetchPages, listSome, origin, txtOrigin } from './lib/site.ts'
 
 const LEFTOVERS: Record<string, RegExp> = {
   stylesheet: /<link[^>]+rel="?stylesheet/,
-  'script other than the analytics or JSON-LD':
-    /<script(?![^>]*(?:data-keep|application\/ld\+json))[\s>]/,
+  'script other than the analytics': /<script(?![^>]*data-keep)[\s>]/,
   'style other than its own': /<style(?![^>]*data-keep)[\s>]/,
   'style attribute': /<[a-z][^>]*\sstyle=/,
   popover: /<[a-z][^>]*\spopover[\s=>]/,

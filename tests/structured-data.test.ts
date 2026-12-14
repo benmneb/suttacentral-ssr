@@ -262,36 +262,48 @@ describe('Structured data checks', () => {
 describe('Every sample page’s structured data', () => {
   const listed = async () =>
     (await fetchPages()).filter(({ url }) => !UNLISTED_PAGES.includes(url))
+  // Not on txt., which leaves JSON-LD to the canonical full-site pages
+  const fullSite = { skip: !!process.env.TEST_TXT }
 
-  it('has JSON-LD with absolute URLs and whole breadcrumbs', async () => {
-    const bad = (await listed())
-      .map(({ url, html }) => [url, jsonLdProblems(parseJsonLd(html))])
-      .filter(([, problems]) => problems.length > 0)
-      .map(([url, problems]) => `${url}: ${[problems].flat().join('; ')}`)
-    assert.equal(bad.length, 0, `Pages with bad JSON-LD:\n${listSome(bad)}`)
-  })
-
-  it('uses schema.org types, with properties where they belong', async () => {
-    const firstUrl = new Map<string, string>()
-    for (const { url, html } of await listed()) {
-      const scripts = parseJsonLd(html).filter(data => !(data instanceof Error))
-      for (const shape of jsonLdShapes(scripts)) {
-        if (!firstUrl.has(shape)) firstUrl.set(shape, url)
-      }
+  it(
+    'has JSON-LD with absolute URLs and whole breadcrumbs',
+    fullSite,
+    async () => {
+      const bad = (await listed())
+        .map(({ url, html }) => [url, jsonLdProblems(parseJsonLd(html))])
+        .filter(([, problems]) => problems.length > 0)
+        .map(([url, problems]) => `${url}: ${[problems].flat().join('; ')}`)
+      assert.equal(bad.length, 0, `Pages with bad JSON-LD:\n${listSome(bad)}`)
     }
-    const bad = [
-      ...new Set(
-        [...firstUrl].flatMap(([shape, url]) =>
-          shapeProblems(shape, schema).map(problem => `${problem} (${url})`)
+  )
+
+  it(
+    'uses schema.org types, with properties where they belong',
+    fullSite,
+    async () => {
+      const firstUrl = new Map<string, string>()
+      for (const { url, html } of await listed()) {
+        const scripts = parseJsonLd(html).filter(
+          data => !(data instanceof Error)
         )
-      ),
-    ]
-    assert.equal(
-      bad.length,
-      0,
-      `JSON-LD that isn't valid schema.org:\n${listSome(bad)}`
-    )
-  })
+        for (const shape of jsonLdShapes(scripts)) {
+          if (!firstUrl.has(shape)) firstUrl.set(shape, url)
+        }
+      }
+      const bad = [
+        ...new Set(
+          [...firstUrl].flatMap(([shape, url]) =>
+            shapeProblems(shape, schema).map(problem => `${problem} (${url})`)
+          )
+        ),
+      ]
+      assert.equal(
+        bad.length,
+        0,
+        `JSON-LD that isn't valid schema.org:\n${listSome(bad)}`
+      )
+    }
+  )
 
   it('has valid language, meta and Open Graph tags', async () => {
     const bad = (await fetchPages())

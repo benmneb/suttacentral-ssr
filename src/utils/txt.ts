@@ -26,7 +26,7 @@ export function stripForTxt(response: Response): Response {
     .on('link[rel=modulepreload]', remove)
     .on('link[rel=preload]', remove)
     .on('style:not([data-keep])', remove)
-    .on('script:not([data-keep]):not([type="application/ld+json"])', remove)
+    .on('script:not([data-keep])', remove)
     .on('[popover]', remove)
     .on('[popovertarget]', remove)
     .on('[hidden]', remove)
