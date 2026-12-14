@@ -1953,12 +1953,15 @@ const metadata = textMetadata(userLanguage, {
   <main style={hasParallels ? `--parallel-lanes: ${lanes.length}` : undefined}>
     {
       txt && toc.length > 0 && (
-        <nav aria-label={t(userLanguage, 'interface:tableOfContent')}>
-          <details>
-            <summary>{t(userLanguage, 'interface:tableOfContent')}</summary>
-            <Fragment set:html={nestedTocHtml(toc, textLang)} />
-          </details>
-        </nav>
+        <>
+          <nav aria-label={t(userLanguage, 'interface:tableOfContent')}>
+            <details>
+              <summary>{t(userLanguage, 'interface:tableOfContent')}</summary>
+              <Fragment set:html={nestedTocHtml(toc, textLang)} />
+            </details>
+          </nav>
+          <hr />
+        </>
       )
     }
     {
