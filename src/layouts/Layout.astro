@@ -19,7 +19,7 @@ interface Props {
   title?: string
   description?: string
   breadcrumbs?: any[]
-  jsonLd?: string
+  jsonLd?: () => string
   canonical?: string
   ogImage?: string
   ogType?: 'website' | 'article'
@@ -48,6 +48,7 @@ const canonicalUrl = canonical || siteMetaData.origin + Astro.url.pathname
 const shareUrl =
   canonical || siteMetaData.origin + Astro.url.pathname + Astro.url.search
 const isError = ['/404', '/500'].includes(Astro.routePattern)
+const structuredData = !txt && jsonLd?.()
 
 /** The reader's language as Open Graph takes it, language_TERRITORY, eg en_US */
 function ogLocale(tag: string) {
@@ -140,7 +141,11 @@ const externalLinkAlt = JSON.stringify(
       )
     }
     <slot name="head" />
-    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+    {
+      structuredData && (
+        <script type="application/ld+json" set:html={structuredData} />
+      )
+    }
     {
       analytics && (
         <script

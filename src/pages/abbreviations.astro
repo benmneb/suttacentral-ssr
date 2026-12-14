@@ -19,12 +19,15 @@ const schoolsData = await schoolsRes.json()
 
 const title = t(userLanguage, 'abbreviations:1')
 const metadata = sitePageMetadata(userLanguage, '/abbreviations', title, {
-  mainEntity: {
-    '@type': 'ItemList',
-    name: title,
-    numberOfItems: textsData.length + editionsData.length + schoolsData.length,
-  },
-  mainContentOfPage: { '@type': 'Table' },
+  schema: () => ({
+    mainEntity: {
+      '@type': 'ItemList',
+      name: title,
+      numberOfItems:
+        textsData.length + editionsData.length + schoolsData.length,
+    },
+    mainContentOfPage: { '@type': 'Table' },
+  }),
 })
 ---
 

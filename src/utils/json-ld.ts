@@ -19,7 +19,8 @@ interface Breadcrumb {
 export interface PageMetadata {
   title: string
   description: string
-  jsonLd: string
+  /** Built only where the page has it, ie not on txt */
+  jsonLd: () => string
 }
 
 /** A path on this site as a full URL, encoded as the browser has it */
@@ -180,54 +181,55 @@ export function homeMetadata(locale: string, tipitaka: any[]): PageMetadata {
   return {
     title,
     description,
-    jsonLd: jsonLd({
-      '@graph': [
-        {
-          ...website(),
-          alternateName: 'SCX',
-          sameAs: [repository.source, ...repository.mirrors],
-          description,
-          inLanguage: langTag(locale),
-          isBasedOn: {
-            '@type': 'WebSite',
-            name: 'SuttaCentral',
-            url: SC_ORIGIN,
-          },
-          maintainer: { '@type': 'Person', ...maintainer },
-          potentialAction: {
-            '@type': 'SearchAction',
-            target: {
-              '@type': 'EntryPoint',
-              urlTemplate: `${absoluteUrl('/search')}?query={search_term_string}`,
+    jsonLd: () =>
+      jsonLd({
+        '@graph': [
+          {
+            ...website(),
+            alternateName: 'SCX',
+            sameAs: [repository.source, ...repository.mirrors],
+            description,
+            inLanguage: langTag(locale),
+            isBasedOn: {
+              '@type': 'WebSite',
+              name: 'SuttaCentral',
+              url: SC_ORIGIN,
             },
-            'query-input': 'required name=search_term_string',
+            maintainer: { '@type': 'Person', ...maintainer },
+            potentialAction: {
+              '@type': 'SearchAction',
+              target: {
+                '@type': 'EntryPoint',
+                urlTemplate: `${absoluteUrl('/search')}?query={search_term_string}`,
+              },
+              'query-input': 'required name=search_term_string',
+            },
           },
-        },
-        {
-          '@type': 'CollectionPage',
-          '@id': home,
-          name: title,
-          description,
-          url: home,
-          sameAs: SC_ORIGIN,
-          inLanguage: langTag(locale),
-          isPartOf: { '@id': website()['@id'] },
-          about: {
-            '@type': 'Thing',
-            name: 'Tipiṭaka',
-            description: 'The three baskets of the Buddhist canon',
+          {
+            '@type': 'CollectionPage',
+            '@id': home,
+            name: title,
+            description,
+            url: home,
+            sameAs: SC_ORIGIN,
+            inLanguage: langTag(locale),
+            isPartOf: { '@id': website()['@id'] },
+            about: {
+              '@type': 'Thing',
+              name: 'Tipiṭaka',
+              description: 'The three baskets of the Buddhist canon',
+            },
+            hasPart: tipitaka.map(item => ({
+              '@type': 'Collection',
+              '@id': absoluteUrl(`/pitaka/${item.uid}`),
+              name: menuTitle(item),
+              ...(item.blurb && { description: textFromHtml(item.blurb) }),
+              url: absoluteUrl(`/pitaka/${item.uid}`),
+              sameAs: scUrl(`/pitaka/${item.uid}`),
+            })),
           },
-          hasPart: tipitaka.map(item => ({
-            '@type': 'Collection',
-            '@id': absoluteUrl(`/pitaka/${item.uid}`),
-            name: menuTitle(item),
-            ...(item.blurb && { description: textFromHtml(item.blurb) }),
-            url: absoluteUrl(`/pitaka/${item.uid}`),
-            sameAs: scUrl(`/pitaka/${item.uid}`),
-          })),
-        },
-      ],
-    }),
+        ],
+      }),
   }
 }
 
@@ -257,33 +259,34 @@ export function pitakaMetadata(
   return {
     title,
     description,
-    jsonLd: jsonLd({
-      '@type': 'CollectionPage',
-      '@id': url,
-      name: title,
-      description,
-      url,
-      sameAs: scUrl(path),
-      identifier: menuData.uid,
-      inLanguage: langTag(locale),
-      isPartOf: website(),
-      publisher: SUTTACENTRAL,
-      about: { '@type': 'Thing', name: 'Buddhism' },
-      breadcrumb: breadcrumbList(locale, crumbs, path),
-      ...(menuData.children?.length && {
-        hasPart: menuData.children.map((child: any) => {
-          const childUrl = absoluteUrl(
-            child._scx_href ?? `${path}/${child.uid}`
-          )
-          return {
-            '@type': 'Collection',
-            '@id': childUrl,
-            name: menuTitle(child),
-            url: childUrl,
-          }
+    jsonLd: () =>
+      jsonLd({
+        '@type': 'CollectionPage',
+        '@id': url,
+        name: title,
+        description,
+        url,
+        sameAs: scUrl(path),
+        identifier: menuData.uid,
+        inLanguage: langTag(locale),
+        isPartOf: website(),
+        publisher: SUTTACENTRAL,
+        about: { '@type': 'Thing', name: 'Buddhism' },
+        breadcrumb: breadcrumbList(locale, crumbs, path),
+        ...(menuData.children?.length && {
+          hasPart: menuData.children.map((child: any) => {
+            const childUrl = absoluteUrl(
+              child._scx_href ?? `${path}/${child.uid}`
+            )
+            return {
+              '@type': 'Collection',
+              '@id': childUrl,
+              name: menuTitle(child),
+              url: childUrl,
+            }
+          }),
         }),
       }),
-    }),
   }
 }
 
@@ -302,30 +305,35 @@ export function chapterMetadata(
   return {
     title,
     description,
-    jsonLd: jsonLd({
-      '@type': 'CollectionPage',
-      '@id': url,
-      name: title,
-      description,
-      url,
-      sameAs: scUrl(path),
-      identifier: entry.uid,
-      inLanguage: langTag(locale),
-      isPartOf: website(),
-      publisher: SUTTACENTRAL,
-      about: { '@type': 'Thing', name: 'Buddhism' },
-      breadcrumb: breadcrumbList(locale, crumbs, path),
-      ...(children.length && {
-        hasPart: children.map(child => ({
-          '@type': 'CreativeWork',
-          '@id':
-            child.type === 'leaf' ? workId(child.uid) : absoluteUrl(child.uid),
-          name: menuTitle(child),
-          ...(child.acronym && { alternateName: textFromHtml(child.acronym) }),
-          url: absoluteUrl(child.uid),
-        })),
+    jsonLd: () =>
+      jsonLd({
+        '@type': 'CollectionPage',
+        '@id': url,
+        name: title,
+        description,
+        url,
+        sameAs: scUrl(path),
+        identifier: entry.uid,
+        inLanguage: langTag(locale),
+        isPartOf: website(),
+        publisher: SUTTACENTRAL,
+        about: { '@type': 'Thing', name: 'Buddhism' },
+        breadcrumb: breadcrumbList(locale, crumbs, path),
+        ...(children.length && {
+          hasPart: children.map(child => ({
+            '@type': 'CreativeWork',
+            '@id':
+              child.type === 'leaf'
+                ? workId(child.uid)
+                : absoluteUrl(child.uid),
+            name: menuTitle(child),
+            ...(child.acronym && {
+              alternateName: textFromHtml(child.acronym),
+            }),
+            url: absoluteUrl(child.uid),
+          })),
+        }),
       }),
-    }),
   }
 }
 
@@ -390,34 +398,35 @@ export function suttaplexMetadata(
   return {
     title,
     description,
-    jsonLd: jsonLd({
-      '@type': 'ItemPage',
-      '@id': url,
-      name: title,
-      description,
-      url,
-      sameAs: scUrl(path),
-      inLanguage: langTag(locale),
-      isPartOf: website(),
-      breadcrumb: breadcrumbList(locale, crumbs, path),
-      mainEntity: {
-        '@type': 'CreativeWork',
-        '@id': workId(uid),
-        name: isIndividualRangeSutta ? acronym : workName,
-        ...(!isIndividualRangeSutta && {
-          alternateName: [translatedName, acronym].filter(Boolean),
-        }),
-        ...(blurb && { description: blurb }),
-        identifier: uid,
+    jsonLd: () =>
+      jsonLd({
+        '@type': 'ItemPage',
+        '@id': url,
+        name: title,
+        description,
         url,
         sameAs: scUrl(path),
-        ...(entry.root_lang && { inLanguage: langTag(entry.root_lang) }),
-        publisher: SUTTACENTRAL,
-        about: { '@type': 'Thing', name: 'Buddhism' },
-        ...(roots.length && { workExample: roots.map(editionOf) }),
-        ...(others.length && { workTranslation: others.map(editionOf) }),
-      },
-    }),
+        inLanguage: langTag(locale),
+        isPartOf: website(),
+        breadcrumb: breadcrumbList(locale, crumbs, path),
+        mainEntity: {
+          '@type': 'CreativeWork',
+          '@id': workId(uid),
+          name: isIndividualRangeSutta ? acronym : workName,
+          ...(!isIndividualRangeSutta && {
+            alternateName: [translatedName, acronym].filter(Boolean),
+          }),
+          ...(blurb && { description: blurb }),
+          identifier: uid,
+          url,
+          sameAs: scUrl(path),
+          ...(entry.root_lang && { inLanguage: langTag(entry.root_lang) }),
+          publisher: SUTTACENTRAL,
+          about: { '@type': 'Thing', name: 'Buddhism' },
+          ...(roots.length && { workExample: roots.map(editionOf) }),
+          ...(others.length && { workTranslation: others.map(editionOf) }),
+        },
+      }),
   }
 }
 
@@ -500,59 +509,62 @@ export function textMetadata(
       `meta:${isRoot ? 'rootText' : 'translation'}${author ? 'By' : ''}`,
       { name, language, author }
     )
-  const license = licenseOf(publication, text?.text)
-  const publicationDate = entry.translations?.find(
-    (translation: any) =>
-      translation.lang === lang && translation.author_uid === authorUid
-  )?.publication_date
 
-  const work = {
-    '@type': 'CreativeWork',
-    '@id': workId(workUid),
-    name: isIndividualRangeSutta
-      ? acronym
-      : textFromHtml(entry.root_name || entry.original_title),
-    url: absoluteUrl(workUid),
-    inLanguage: langTag(entry.root_lang),
-  }
-  // A WebPage around the text, as only a WebPage takes a breadcrumb
   return {
     title,
     description,
-    jsonLd: jsonLd({
-      '@type': 'WebPage',
-      '@id': url,
-      name: title,
-      description,
-      url,
-      sameAs: scUrl(path),
-      inLanguage: langTag(lang),
-      isPartOf: website(),
-      breadcrumb: breadcrumbList(locale, crumbs, path),
-      mainEntity: {
+    jsonLd: () => {
+      const license = licenseOf(publication, text?.text)
+      const publicationDate = entry.translations?.find(
+        (translation: any) =>
+          translation.lang === lang && translation.author_uid === authorUid
+      )?.publication_date
+
+      const work = {
         '@type': 'CreativeWork',
-        '@id': textId(path),
+        '@id': workId(workUid),
         name: isIndividualRangeSutta
           ? acronym
-          : textFromHtml(entry.original_title) || translatedTitle,
-        ...(!isIndividualRangeSutta && {
-          alternateName: [acronym, translatedTitle].filter(Boolean),
-        }),
+          : textFromHtml(entry.root_name || entry.original_title),
+        url: absoluteUrl(workUid),
+        inLanguage: langTag(entry.root_lang),
+      }
+      // A WebPage around the text, as only a WebPage takes a breadcrumb
+      return jsonLd({
+        '@type': 'WebPage',
+        '@id': url,
+        name: title,
+        description,
         url,
         sameAs: scUrl(path),
-        identifier: uid,
         inLanguage: langTag(lang),
-        ...(author &&
-          (isRoot
-            ? { isBasedOn: edition(author, authorUid) }
-            : { translator: person(author, authorUid) })),
-        ...(publicationDate && { datePublished: publicationDate }),
-        publisher: SUTTACENTRAL,
-        ...(license && { license }),
-        about: { '@type': 'Thing', name: 'Buddhism' },
-        ...(isRoot ? { exampleOfWork: work } : { translationOfWork: work }),
-      },
-    }),
+        isPartOf: website(),
+        breadcrumb: breadcrumbList(locale, crumbs, path),
+        mainEntity: {
+          '@type': 'CreativeWork',
+          '@id': textId(path),
+          name: isIndividualRangeSutta
+            ? acronym
+            : textFromHtml(entry.original_title) || translatedTitle,
+          ...(!isIndividualRangeSutta && {
+            alternateName: [acronym, translatedTitle].filter(Boolean),
+          }),
+          url,
+          sameAs: scUrl(path),
+          identifier: uid,
+          inLanguage: langTag(lang),
+          ...(author &&
+            (isRoot
+              ? { isBasedOn: edition(author, authorUid) }
+              : { translator: person(author, authorUid) })),
+          ...(publicationDate && { datePublished: publicationDate }),
+          publisher: SUTTACENTRAL,
+          ...(license && { license }),
+          about: { '@type': 'Thing', name: 'Buddhism' },
+          ...(isRoot ? { exampleOfWork: work } : { translationOfWork: work }),
+        },
+      })
+    },
   }
 }
 
@@ -694,7 +706,7 @@ interface SitePage {
   /** Its crumbs, as the page shows them, if it has more than its own */
   crumbs?: Breadcrumb[]
   /** Any more schema.org properties, which may override its `@type` */
-  [property: string]: any
+  schema?: () => Record<string, any>
 }
 
 /**
@@ -705,7 +717,7 @@ export function sitePageMetadata(
   locale: string,
   path: string,
   title: string,
-  { description, crumbs, ...properties }: SitePage = {}
+  { description, crumbs, schema }: SitePage = {}
 ): PageMetadata {
   const url = absoluteUrl(path)
   const pageTitle = textFromHtml(title)
@@ -713,32 +725,34 @@ export function sitePageMetadata(
     description ??
       t(locale, `meta:${path.slice(1)}`, { site: siteMetaData.title })
   )
-  const data: Record<string, any> = {
-    '@type': SITE_PAGE_TYPES[path] ?? 'WebPage',
-    ...scholarlyData(path),
-    ...properties,
-  }
   return {
     title: pageTitle,
     description: pageDescription,
-    jsonLd: jsonLd({
-      '@type': data['@type'],
-      '@id': url,
-      ...([data['@type']].flat().includes('ScholarlyArticle')
-        ? { headline: pageTitle }
-        : { name: pageTitle }),
-      description: pageDescription,
-      url,
-      sameAs: scUrl(path),
-      inLanguage: langTag(locale),
-      isPartOf: website(),
-      breadcrumb: breadcrumbList(
-        locale,
-        crumbs ?? [{ title: pageTitle }],
-        path
-      ),
-      ...data,
-    }),
+    jsonLd: () => {
+      const data: Record<string, any> = {
+        '@type': SITE_PAGE_TYPES[path] ?? 'WebPage',
+        ...scholarlyData(path),
+        ...schema?.(),
+      }
+      return jsonLd({
+        '@type': data['@type'],
+        '@id': url,
+        ...([data['@type']].flat().includes('ScholarlyArticle')
+          ? { headline: pageTitle }
+          : { name: pageTitle }),
+        description: pageDescription,
+        url,
+        sameAs: scUrl(path),
+        inLanguage: langTag(locale),
+        isPartOf: website(),
+        breadcrumb: breadcrumbList(
+          locale,
+          crumbs ?? [{ title: pageTitle }],
+          path
+        ),
+        ...data,
+      })
+    },
   }
 }
 
@@ -782,32 +796,34 @@ export function editionMetadata(
         translator: publication.creator_name,
       }),
     crumbs: edition.crumbs,
-    '@type': ['WebPage', 'Book'],
-    name: [edition.title, publication.translation_subtitle]
-      .filter(Boolean)
-      .join('—'),
-    author,
-    ...(publication.translation_lang_iso !== 'pli' && { translator: author }),
-    ...(publication.first_published && {
-      datePublished: publication.first_published,
+    schema: () => ({
+      '@type': ['WebPage', 'Book'],
+      name: [edition.title, publication.translation_subtitle]
+        .filter(Boolean)
+        .join('—'),
+      author,
+      ...(publication.translation_lang_iso !== 'pli' && { translator: author }),
+      ...(publication.first_published && {
+        datePublished: publication.first_published,
+      }),
+      ...(edition.dateModified && { dateModified: edition.dateModified }),
+      inLanguage: langTag(publication.translation_lang_iso || 'en'),
+      publisher: SUTTACENTRAL,
+      ...(publication.license_url && { license: publication.license_url }),
+      image: edition.cover,
+      potentialAction: {
+        '@type': 'ReadAction',
+        target: absoluteUrl(edition.readPath),
+      },
+      ...(edition.isbn.length && {
+        isbn: edition.isbn.length === 1 ? edition.isbn[0] : edition.isbn,
+      }),
+      isBasedOn: {
+        '@type': 'Book',
+        name: publication.root_title || publication.text_uid,
+        inLanguage: 'pi',
+      },
     }),
-    ...(edition.dateModified && { dateModified: edition.dateModified }),
-    inLanguage: langTag(publication.translation_lang_iso || 'en'),
-    publisher: SUTTACENTRAL,
-    ...(publication.license_url && { license: publication.license_url }),
-    image: edition.cover,
-    potentialAction: {
-      '@type': 'ReadAction',
-      target: absoluteUrl(edition.readPath),
-    },
-    ...(edition.isbn.length && {
-      isbn: edition.isbn.length === 1 ? edition.isbn[0] : edition.isbn,
-    }),
-    isBasedOn: {
-      '@type': 'Book',
-      name: publication.root_title || publication.text_uid,
-      inLanguage: 'pi',
-    },
   })
 }
 
@@ -833,23 +849,27 @@ export function matterMetadata(
     crumbs: Breadcrumb[]
   }
 ): PageMetadata {
-  const url = absoluteUrl(path)
-  const book = {
-    '@type': 'Book',
-    '@id': absoluteUrl(bookPath),
-    name: bookTitle,
-  }
   return sitePageMetadata(locale, path, pageTitle, {
     description: firstParagraph(html),
     crumbs,
-    isPartOf: book,
-    hasPart: {
-      '@type': 'Chapter',
-      '@id': `${url}#chapter`,
-      name: label,
-      url,
-      isPartOf: book,
-      inLanguage: langTag(lang),
+    schema: () => {
+      const url = absoluteUrl(path)
+      const book = {
+        '@type': 'Book',
+        '@id': absoluteUrl(bookPath),
+        name: bookTitle,
+      }
+      return {
+        isPartOf: book,
+        hasPart: {
+          '@type': 'Chapter',
+          '@id': `${url}#chapter`,
+          name: label,
+          url,
+          isPartOf: book,
+          inLanguage: langTag(lang),
+        },
+      }
     },
   })
 }
@@ -910,12 +930,11 @@ export function defineMetadata(
   if (!word) {
     return sitePageMetadata(locale, '/define', define.title, {
       description: t(locale, 'dictionary:description'),
-      '@type': 'CollectionPage',
+      schema: () => ({ '@type': 'CollectionPage' }),
     })
   }
 
   const path = `/define/${word}`
-  const url = absoluteUrl(path)
   const description =
     firstDefinition(entries) ??
     `${t(locale, 'dictionary:dictionaryResultsText')} “${word}”`
@@ -926,36 +945,41 @@ export function defineMetadata(
     {
       description,
       crumbs: [define, { title: word }],
-      mainEntity: {
-        '@type': 'DefinedTerm',
-        '@id': `${url}#term`,
-        name: word,
-        description,
-        url,
-        sameAs: scUrl(path),
-        // On its set, as a DefinedTerm has no inLanguage
-        inDefinedTermSet: {
-          '@type': 'DefinedTermSet',
-          name: 'SuttaCentral Pāli dictionaries',
-          inLanguage: 'pi',
-          url: absoluteUrl('/define'),
-          sameAs: scUrl('/define'),
-        },
-      },
-      // As `about`, as `hasPart` only takes the parts of a CreativeWork, which a DefinedTerm isn't
-      about: entries.flatMap(entry => {
-        const descriptions = descriptionsOf(entry)
-        if (!descriptions.length) return []
-        const title = titles[entry.dictname] ?? entry.dictname
-        const aliases = aliasesOf(entry, word)
+      schema: () => {
+        const url = absoluteUrl(path)
         return {
-          '@type': 'DefinedTerm',
-          name: `${word} (${title})`,
-          description: excerpt(descriptions.join(' ')),
-          inDefinedTermSet: { '@type': 'DefinedTermSet', name: title },
-          ...(aliases.length && { alternateName: aliases }),
+          mainEntity: {
+            '@type': 'DefinedTerm',
+            '@id': `${url}#term`,
+            name: word,
+            description,
+            url,
+            sameAs: scUrl(path),
+            // On its set, as a DefinedTerm has no inLanguage
+            inDefinedTermSet: {
+              '@type': 'DefinedTermSet',
+              name: 'SuttaCentral Pāli dictionaries',
+              inLanguage: 'pi',
+              url: absoluteUrl('/define'),
+              sameAs: scUrl('/define'),
+            },
+          },
+          // As `about`, as `hasPart` only takes the parts of a CreativeWork, which a DefinedTerm isn't
+          about: entries.flatMap(entry => {
+            const descriptions = descriptionsOf(entry)
+            if (!descriptions.length) return []
+            const title = titles[entry.dictname] ?? entry.dictname
+            const aliases = aliasesOf(entry, word)
+            return {
+              '@type': 'DefinedTerm',
+              name: `${word} (${title})`,
+              description: excerpt(descriptions.join(' ')),
+              inDefinedTermSet: { '@type': 'DefinedTermSet', name: title },
+              ...(aliases.length && { alternateName: aliases }),
+            }
+          }),
         }
-      }),
+      },
     }
   )
 }
@@ -973,72 +997,78 @@ export function mapMetadata(
   layers: MapLayer[],
   poster: { src: string; width: number; height: number }
 ): PageMetadata {
-  const lists = layers.map(({ label, ordered, places }) => {
-    const items = places
-      .filter(place => !place.route)
-      .map(place => ({
-        '@type': 'Place',
-        // Without the number a journey puts before each stop, as "1) Rājagaha"
-        name: place.name.trim().replace(/^\d+\)\s*/, ''),
-        ...(place.define && { url: absoluteUrl(`/define/${place.define}`) }),
-        sameAs: absoluteUrl(`/map#${place.id}`),
-      }))
-    return {
-      '@type': 'ItemList',
-      name: textFromHtml(label),
-      numberOfItems: items.length,
-      ...(ordered && { itemListOrder: 'ItemListOrderAscending' }),
-      // A journey's stops need a position, which only a ListItem gives
-      itemListElement: ordered
-        ? items.map((item, i) => ({
-            '@type': 'ListItem',
-            position: i + 1,
-            item,
-          }))
-        : items,
-    }
-  })
   return sitePageMetadata(locale, '/map', title, {
-    hasPart: [
-      {
-        '@type': 'ImageObject',
-        name: textFromHtml(t(locale, 'map:2')),
-        description: textFromHtml(t(locale, 'map:3')),
-        url: poster.src,
-        encodingFormat: 'image/jpeg',
-        width: poster.width,
-        height: poster.height,
-      },
-      {
-        '@type': 'Map',
-        name: textFromHtml(t(locale, 'map:4')),
-        description: t(locale, 'meta:mapInteractive'),
-        url: absoluteUrl('/map'),
-        encodingFormat: 'image/svg+xml',
-      },
-      {
-        '@type': 'Table',
-        name: t(locale, 'meta:mapIndex'),
-        // Lists, as `hasPart` only takes the parts of a CreativeWork, and places are Things
-        mainEntity: {
+    schema: () => {
+      const lists = layers.map(({ label, ordered, places }) => {
+        const items = places
+          .filter(place => !place.route)
+          .map(place => ({
+            '@type': 'Place',
+            // Without the number a journey puts before each stop, as "1) Rājagaha"
+            name: place.name.trim().replace(/^\d+\)\s*/, ''),
+            ...(place.define && {
+              url: absoluteUrl(`/define/${place.define}`),
+            }),
+            sameAs: absoluteUrl(`/map#${place.id}`),
+          }))
+        return {
           '@type': 'ItemList',
-          numberOfItems: lists.reduce(
-            (count, list) => count + list.numberOfItems,
-            0
-          ),
-          itemListElement: lists,
+          name: textFromHtml(label),
+          numberOfItems: items.length,
+          ...(ordered && { itemListOrder: 'ItemListOrderAscending' }),
+          // A journey's stops need a position, which only a ListItem gives
+          itemListElement: ordered
+            ? items.map((item, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                item,
+              }))
+            : items,
+        }
+      })
+      return {
+        hasPart: [
+          {
+            '@type': 'ImageObject',
+            name: textFromHtml(t(locale, 'map:2')),
+            description: textFromHtml(t(locale, 'map:3')),
+            url: poster.src,
+            encodingFormat: 'image/jpeg',
+            width: poster.width,
+            height: poster.height,
+          },
+          {
+            '@type': 'Map',
+            name: textFromHtml(t(locale, 'map:4')),
+            description: t(locale, 'meta:mapInteractive'),
+            url: absoluteUrl('/map'),
+            encodingFormat: 'image/svg+xml',
+          },
+          {
+            '@type': 'Table',
+            name: t(locale, 'meta:mapIndex'),
+            // Lists, as `hasPart` only takes the parts of a CreativeWork, and places are Things
+            mainEntity: {
+              '@type': 'ItemList',
+              numberOfItems: lists.reduce(
+                (count, list) => count + list.numberOfItems,
+                0
+              ),
+              itemListElement: lists,
+            },
+          },
+        ],
+        spatialCoverage: {
+          '@type': 'Place',
+          name: 'India',
+          description: 'India during the time of the Buddha',
         },
-      },
-    ],
-    spatialCoverage: {
-      '@type': 'Place',
-      name: 'India',
-      description: 'India during the time of the Buddha',
+        temporalCoverage: '6th–5th century BCE',
+        about: [
+          { '@type': 'Thing', name: 'Buddhism in Ancient India' },
+          { '@type': 'Thing', name: 'Mahajanapadas' },
+        ],
+      }
     },
-    temporalCoverage: '6th–5th century BCE',
-    about: [
-      { '@type': 'Thing', name: 'Buddhism in Ancient India' },
-      { '@type': 'Thing', name: 'Mahajanapadas' },
-    ],
   })
 }
