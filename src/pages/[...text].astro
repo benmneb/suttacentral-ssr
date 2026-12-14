@@ -1002,7 +1002,10 @@ function getLegacyHTML() {
     : ''
   let htmlWithoutFooter = htmlContent.replace(originalFooter, '')
   if (txt) {
+    // Not a <footer>, which in a region is a second contentinfo landmark
     txtLegacyFooter = originalFooter
+      .replace('<footer', '<div')
+      .replace('</footer>', '</div>')
     htmlWithoutFooter = htmlWithoutFooter.replace(
       /<a class='ref [^']*'[^>]*>[^<]*<\/a>/g,
       ''
@@ -2202,7 +2205,7 @@ const metadata = textMetadata(userLanguage, {
   </nav>
   {
     txt && (hasPublicationInfo || txtLegacyFooter) && (
-      <section aria-labelledby="publication-info">
+      <div role="region" aria-labelledby="publication-info">
         {hasPublicationInfo ? (
           <PublicationInfo entry={publicationData} />
         ) : (
@@ -2213,7 +2216,7 @@ const metadata = textMetadata(userLanguage, {
             <Fragment set:html={txtLegacyFooter} />
           </details>
         )}
-      </section>
+      </div>
     )
   }
 

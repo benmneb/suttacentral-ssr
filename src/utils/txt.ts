@@ -48,6 +48,7 @@ export function stripForTxt(response: Response): Response {
     .on('body > main', rule)
     .on('body > nav', rule)
     .on('body > section', rule)
+    .on('body > [role=region]', rule)
     .on('body > footer', rule)
     .transform(response)
   // Not only the <meta>, as some text browsers go by the header alone
