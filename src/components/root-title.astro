@@ -32,40 +32,15 @@ const upright =
   )
     ? 'upright'
     : undefined
+const Wrapper = isPair ? 'span' : Fragment
+const Link = href ? 'a' : Fragment
+const Name = isRoot ? 'i' : Fragment
 ---
 
-{
-  isPair ? (
-    <span class="root-title">
-      {href ? (
-        <a href={href}>
-          <i lang={lang} class={upright}>
-            {name}
-          </i>
-        </a>
-      ) : (
-        <i lang={lang} class={upright}>
-          {name}
-        </i>
-      )}
-      {/* The space keeps the two apart in reader mode and copied text */}
-      <span>{` ${translation}`}</span>
-    </span>
-  ) : isRoot ? (
-    href ? (
-      <a href={href}>
-        <i lang={lang} class={upright}>
-          {name}
-        </i>
-      </a>
-    ) : (
-      <i lang={lang} class={upright}>
-        {name}
-      </i>
-    )
-  ) : href ? (
-    <a href={href}>{name}</a>
-  ) : (
-    name
-  )
-}
+<Wrapper class={isPair ? 'root-title' : undefined}>
+  <Link href={href}>
+    <Name lang={lang} class={upright}>{name}</Name>
+  </Link>
+  {/* The space keeps the two apart in reader mode and copied text */}
+  {isPair && <span>{` ${translation}`}</span>}
+</Wrapper>
