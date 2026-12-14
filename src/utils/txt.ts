@@ -40,6 +40,9 @@ export function stripForTxt(response: Response): Response {
     .on('noscript', { element: el => el.removeAndKeepContent() })
     .on('figure', { element: el => el.removeAndKeepContent() })
     .on('figcaption', { element: el => void (el.tagName = 'p') })
+    .on('.root-title > :first-child', {
+      element: el => void el.after('<br>', { html: true }),
+    })
     .on('body > main', rule)
     .on('body > nav', rule)
     .on('body > section', rule)

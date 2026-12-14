@@ -35,11 +35,6 @@ body > footer li + li::before {
   content: ' / ' / '';
 }
 
-.root-title {
-  display: flex;
-  flex-direction: column;
-}
-
 button,
 input {
   font: inherit;
