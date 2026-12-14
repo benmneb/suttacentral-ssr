@@ -57,6 +57,29 @@ pre {
   line-height: 1.2;
 }
 
+/* A block, as a table box ignores overflow */
+table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+caption {
+  font-weight: bold;
+  text-align: start;
+}
+
+th,
+td {
+  padding: 0.25em 0.5em;
+  text-align: start;
+  vertical-align: top;
+}
+
+tr + tr > * {
+  border-top: 1px solid GrayText;
+}
+
 /* The browsers' own buttons fall short of 7:1 in dark mode */
 @media (prefers-contrast: more) {
   button {

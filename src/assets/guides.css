@@ -8,9 +8,32 @@
   border-radius: var(--rounding);
 }
 
+/* A block, as a table box ignores overflow, centred over the margins when too wide */
 table {
-  margin: 2em auto 1em;
+  display: block;
+  position: relative;
+  left: 50%;
+  width: fit-content;
+  max-width: calc(100vw - 2rem);
+  overflow-x: auto;
+  margin: 1em 0;
   border-collapse: collapse;
+  transform: translateX(-50%);
+
+  caption {
+    font-weight: 600;
+    padding: 1em;
+  }
+
+  :is(th, td) {
+    padding: 0.6667em;
+    vertical-align: text-top;
+  }
+
+  td {
+    border-top: 1px solid var(--background-color-secondary);
+    border-bottom: 1px solid var(--background-color-secondary);
+  }
 
   td:first-child {
     font-weight: bold;

@@ -987,6 +987,8 @@ function getLegacyHTML() {
 
   const htmlContent = swapPrivateUse(tidyLegacyHtml(text))
     .replace(/\n/g, '')
+    // Focusable, as text.css lets a table scroll
+    .replace(/<table(?=[\s>])/g, '<table tabindex="0"')
     .replace(
       /class='ref ([^' ]+)/g,
       (match: string, id: string) => `${match} ${referenceGroup(id)}`

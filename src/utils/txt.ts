@@ -40,6 +40,8 @@ export function stripForTxt(response: Response): Response {
     .on('noscript', { element: el => el.removeAndKeepContent() })
     .on('figure', { element: el => el.removeAndKeepContent() })
     .on('figcaption', { element: el => void (el.tagName = 'p') })
+    // Focusable, as txt.css lets a table scroll
+    .on('table', { element: el => void el.setAttribute('tabindex', '0') })
     .on('.root-title > :first-child', {
       element: el => void el.after('<br>', { html: true }),
     })
