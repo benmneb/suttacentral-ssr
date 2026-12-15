@@ -13,6 +13,7 @@ const title = t(userLanguage, 'search:searchOptions')
   <span id="main" tabindex="-1"></span>
   <main>
     <article>
+      <h1>{title}</h1>
       <SearchForm
         query={searchParams.get('query')}
         matchPartial={searchParams.get('matchpartial') === 'true'}
