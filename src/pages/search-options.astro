@@ -4,6 +4,7 @@ import { t } from '~/i18n'
 import Layout from '~/layouts/Layout.astro'
 
 const userLanguage = Astro.locals.userLanguage
+const { searchParams } = Astro.url
 
 const title = t(userLanguage, 'search:searchOptions')
 ---
@@ -12,7 +13,10 @@ const title = t(userLanguage, 'search:searchOptions')
   <span id="main" tabindex="-1"></span>
   <main>
     <article>
-      <SearchForm />
+      <SearchForm
+        query={searchParams.get('query')}
+        matchPartial={searchParams.get('matchpartial') === 'true'}
+      />
     </article>
   </main>
 </Layout>

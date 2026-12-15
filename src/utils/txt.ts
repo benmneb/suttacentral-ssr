@@ -10,6 +10,9 @@ const remove = { element: (el: Element) => el.remove() }
 const rule = {
   element: (el: Element) => void el.before('<hr>', { html: true }),
 }
+const lineBreak = {
+  element: (el: Element) => void el.after('<br>', { html: true }),
+}
 // Lynx sets a list flush under a line of text or a <p>, but not a <div>
 const inDiv = {
   element: (el: Element) => {
@@ -54,9 +57,10 @@ export function stripForTxt(response: Response): Response {
     })
     // Focusable, as txt.css lets a table scroll
     .on('table', { element: el => void el.setAttribute('tabindex', '0') })
-    .on('.root-title > :first-child', {
-      element: el => void el.after('<br>', { html: true }),
-    })
+    .on('.root-title > :first-child', lineBreak)
+    // One a line, as Lynx misplaces checkboxes after accented letters
+    .on('#search-options b', lineBreak)
+    .on('#search-options label', lineBreak)
     .on('body > a.skip', inDiv)
     .on('body > footer > ul', inDiv)
     .on('body > main', rule)

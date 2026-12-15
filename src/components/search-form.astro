@@ -24,6 +24,11 @@ const isSearchPage = pathname.startsWith('/search')
 
 const userLanguage = Astro.locals.userLanguage
 const txt = Astro.locals.txt
+
+const carried = new URLSearchParams()
+if (query) carried.set('query', query)
+if (matchPartial) carried.set('matchpartial', 'true')
+const carriedSearch = carried.size ? `?${carried}` : ''
 ---
 
 <form action="/search" method="get" role="search">
@@ -84,7 +89,23 @@ const txt = Astro.locals.txt
             checked={matchPartial}
           />
         </label>
-        {pathname !== '/search-filter' && (
+        {txt && (
+          <p>
+            {pathname !== '/search-filter' && (
+              <a href={`/search-filter${carriedSearch}`}>
+                {t(userLanguage, 'interface:searchFilter')}
+              </a>
+            )}
+            {pathname === '/search' && ' ∙ '}
+            {pathname !== '/search-options' && (
+              <a href={`/search-options${carriedSearch}`}>
+                {t(userLanguage, 'interface:languages')}
+                {!!languageArray?.length && ` (${languageArray.length})`}
+              </a>
+            )}
+          </p>
+        )}
+        {pathname !== '/search-filter' && !txt && (
           <details id="filters-panel" name="search-panel">
             <summary>
               <Icon name="informationCircle" mini />
@@ -98,18 +119,20 @@ const txt = Astro.locals.txt
         {pathname === '/search-options' ? (
           <SearchOptionsContent />
         ) : (
-          <details id="languages-panel" name="search-panel">
-            <summary>
-              <Icon name="globeAlt" mini />
-              {!!languageArray?.length && (
-                <span> ({languageArray.length})</span>
-              )}
-              <span class="sr-only">
-                {t(userLanguage, 'interface:languages')}
-              </span>
-            </summary>
-            <SearchOptionsContent />
-          </details>
+          !txt && (
+            <details id="languages-panel" name="search-panel">
+              <summary>
+                <Icon name="globeAlt" mini />
+                {!!languageArray?.length && (
+                  <span> ({languageArray.length})</span>
+                )}
+                <span class="sr-only">
+                  {t(userLanguage, 'interface:languages')}
+                </span>
+              </summary>
+              <SearchOptionsContent />
+            </details>
+          )
         )}
       </fieldset>
     )
