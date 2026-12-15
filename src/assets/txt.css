@@ -92,7 +92,7 @@ tr + tr > * {
   header,
   #site-pages,
   body > footer,
-  body > .skip {
+  body > div > .skip {
     display: none;
   }
 }

@@ -10,6 +10,13 @@ const remove = { element: (el: Element) => el.remove() }
 const rule = {
   element: (el: Element) => void el.before('<hr>', { html: true }),
 }
+// Lynx sets a list flush under a line of text or a <p>, but not a <div>
+const inDiv = {
+  element: (el: Element) => {
+    el.before('<div>', { html: true })
+    el.after('</div>', { html: true })
+  },
+}
 
 /**
  * The page without its stylesheets, scripts and inline styles, anything that
@@ -50,6 +57,8 @@ export function stripForTxt(response: Response): Response {
     .on('.root-title > :first-child', {
       element: el => void el.after('<br>', { html: true }),
     })
+    .on('body > a.skip', inDiv)
+    .on('body > footer > ul', inDiv)
     .on('body > main', rule)
     .on('body > nav', rule)
     .on('body > section', rule)
