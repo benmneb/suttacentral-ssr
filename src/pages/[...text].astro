@@ -1098,6 +1098,18 @@ const textLang = langTag(
   (isRootText && suttasData.root_text?.lang) || suttasData.translation.lang
 )
 
+// On the text's own element, as Lynx loses heading alignment inside a <div>
+function txtArticleHTML() {
+  const attrs = `lang="${textLang}"${isRootText ? ' translate="no"' : ''}`
+  const open = /^(\s*<(?:article|section)\b)([^>]*)>/
+  if (!open.test(articleHTML)) return `<div ${attrs}>${articleHTML}</div>`
+  return articleHTML.replace(
+    open,
+    (_, tag, rest) =>
+      `${tag}${rest.replace(/\slang=(['"])[^'"]*\1/, '')} ${attrs}>`
+  )
+}
+
 const tocStyle = tocNumberWidth
   ? `--toc-number-width: ${tocNumberWidth.toFixed(1)}ch`
   : undefined
@@ -1969,17 +1981,7 @@ const metadata = textMetadata(userLanguage, {
         </>
       )
     }
-    {
-      txt ? (
-        <div
-          lang={textLang}
-          translate={isRootText ? 'no' : undefined}
-          set:html={articleHTML}
-        />
-      ) : (
-        <Fragment set:html={articleHTML} />
-      )
-    }
+    <Fragment set:html={txt ? txtArticleHTML() : articleHTML} />
     <Fragment set:html={commentsHtml} />
 
     {
