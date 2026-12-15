@@ -39,6 +39,7 @@ const {
   lazyParallels,
   parallelsId,
 } = Astro.props
+const txt = Astro.locals.txt
 
 const translations = entry.translations.filter(t => t.lang === userLanguage)
 const otherTranslations = entry.translations.filter(
@@ -82,7 +83,7 @@ function printIconsHTML(translation) {
 }
 ---
 
-<article>
+<article data-keep={txt && (headingLevel ?? 1) === 1 ? '' : undefined}>
   <hgroup>
     <Heading level={headingLevel}>
       {
