@@ -22,6 +22,7 @@ const { place } = Astro.props
 const userLanguage = Astro.locals.userLanguage
 const txt = Astro.locals.txt
 const href = `/map#${place.id}`
+const [x0, y0, width, height] = place.view.split(' ')
 ---
 
 {
@@ -32,8 +33,11 @@ const href = `/map#${place.id}`
   )
 }
 <FullSite>
-  <div class="mini-map">
-    <svg viewBox={place.view} aria-hidden="true">
+  <div
+    class="mini-map"
+    style={`--x0: ${x0}; --y0: ${y0}; --width: ${width}; --height: ${height}`}
+  >
+    <svg viewBox={place.view} style="--if-svg: none" aria-hidden="true">
       <use href={`${base}#land`}></use>
       <use href={`${base}#rivers`}></use>
       <a href={href} tabindex="-1">

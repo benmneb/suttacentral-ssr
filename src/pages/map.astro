@@ -14,6 +14,7 @@ import { t } from '~/i18n'
 import Layout from '~/layouts/Layout.astro'
 import { mapMetadata } from '~/utils/json-ld'
 import { langTag } from '~/utils/language'
+import { noSvgCss, noSvgLayer } from '~/utils/map-no-svg'
 import { defineHref } from '~/utils/strings'
 
 const userLanguage = Astro.locals.userLanguage
@@ -111,6 +112,22 @@ const mapStyles = [
     .map(
       ({ place }) =>
         `.map-frame:has(#${place.id}:popover-open) [data-place="${place.id}"]{opacity:1;stroke:var(--primary-color)}`
+    ),
+  noSvgCss,
+  noSvgLayer('land', 'var(--map-land)'),
+  noSvgLayer('rivers', 'var(--map-river)'),
+  noSvgLayer('borders', 'var(--map-coast)'),
+  ...placesOnMap
+    .filter(({ place }) => place.shape!.type !== 'point')
+    .map(({ place: { id, shape } }) =>
+      noSvgLayer(
+        id.replace('place', 'shape'),
+        shape!.fill
+          ? `${shape!.fill}${Math.round(shape!.fillOpacity! * 255)
+              .toString(16)
+              .padStart(2, '0')}`
+          : 'var(--fg-alt-3)'
+      )
     ),
 ].join('')
 
@@ -270,6 +287,7 @@ const moves = [
               <svg
                 viewBox={map.viewBox}
                 data-extent={map.extent}
+                style="--if-svg: none"
                 aria-hidden="true"
               >
                 <use href={`${base}#land`}></use>

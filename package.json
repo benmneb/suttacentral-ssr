@@ -16,6 +16,7 @@
     "fetch-dicts": "node scripts/fetch-dictionaries.ts",
     "build-hans": "node scripts/build-hans.ts",
     "build-map": "node scripts/build-map.ts",
+    "build-map-masks": "node scripts/build-map-masks.ts",
     "build-ascii-map": "node scripts/build-ascii-map.ts",
     "build-sitemap": "node scripts/build-sitemap.ts",
     "shard-dicts": "node scripts/shard-dictionaries.ts",

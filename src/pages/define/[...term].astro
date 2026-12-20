@@ -7,6 +7,7 @@ import map from '~/constants/map.json'
 import { SC_API, SC_ORIGIN } from '~/constants/urls'
 import { t } from '~/i18n'
 import { langTag } from '~/utils/language'
+import { miniMapNoSvg } from '~/utils/map-no-svg'
 import { mendNcped, tidyDictionaryHtml } from '~/utils/dictionary-html'
 import { closeHeadingGaps, defineHref } from '~/utils/strings'
 import Layout from '~/layouts/Layout.astro'
@@ -87,6 +88,8 @@ const entries = dictionaryData.map((entry, i) => {
   }
 })
 
+const mapPlaces = entries.flatMap(entry => entry.html?.place ?? [])
+
 /** The class of an entry's first dd, if it's another of the dictionary above's entries */
 const again = (entry: (typeof entries)[number], part: string) =>
   entry.again && entry.first === part ? 'again' : undefined
@@ -107,6 +110,13 @@ const dictionaryCount = t(
     ? `${t(userLanguage, 'dictionary:dictionaryResultsText')} ${term}`
     : t(userLanguage, 'interface:defineHeading')}
 >
+  {
+    !txt && mapPlaces.length > 0 && (
+      <Fragment slot="head">
+        <style is:inline set:html={miniMapNoSvg(mapPlaces)} />
+      </Fragment>
+    )
+  }
   <span id="main" tabindex="-1"></span>
   <main>
     {

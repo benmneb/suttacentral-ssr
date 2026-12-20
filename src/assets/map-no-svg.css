@@ -1,0 +1,88 @@
+/* Where inline SVG is off, as in Tor Browser's Safest level, each <svg> and <use> is a plain element. Its
+   layers are then drawn by map-masks/, which map-no-svg.ts places, and its markers by emoji. Inlined as it
+   is, so no nesting */
+
+/* Each map <svg> sets --if-svg: none in its style attribute, which a plain one ignores, so only a plain
+   one gets the colours and loads the masks */
+:is(.map-frame > svg, .mini-map svg) use {
+  position: absolute;
+  left: calc((var(--l) - var(--x0)) / var(--width) * 100%);
+  top: calc((var(--t) - var(--y0)) / var(--height) * 100%);
+  right: calc(
+    (var(--x0) + var(--width) - var(--l) - var(--w)) / var(--width) * 100%
+  );
+  bottom: calc(
+    (var(--y0) + var(--height) - var(--t) - var(--h)) / var(--height) * 100%
+  );
+  background-color: var(--if-svg, var(--c));
+  mask: var(--if-svg, var(--m)) 0 0 / 100% 100% no-repeat;
+}
+
+.mini-map svg {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Each point is in the middle of its view */
+.mini-map use[href*='#marker-'] {
+  --l: calc(var(--x0) + var(--width) / 2 - 3);
+  --t: calc(var(--y0) + var(--height) / 2 - 3);
+  --w: 6;
+  --h: 6;
+}
+
+:is(.map-places, .mini-map) use[href*='#marker-']::before {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+use[href$='#marker-building']::before {
+  content: '🏛️';
+}
+
+use[href$='#marker-circle']::before {
+  content: '🟡';
+}
+
+use[href$='#marker-death']::before {
+  content: '💀';
+}
+
+use[href$='#marker-dhammacakka']::before {
+  content: '☸️';
+}
+
+use[href$='#marker-grave']::before {
+  content: '🪦';
+}
+
+use[href$='#marker-mountain']::before {
+  content: '⛰️';
+}
+
+use[href$='#marker-pray']::before {
+  content: '🙏';
+}
+
+use[href$='#marker-question']::before {
+  content: '❓';
+}
+
+use[href$='#marker-temple']::before {
+  content: '🛕';
+}
+
+use[href$='#marker-tree']::before {
+  content: '🌳';
+}
+
+use[href$='#marker-walk']::before {
+  content: '🚶';
+}
+
+use[href$='#marker-water']::before {
+  content: '💧';
+}
