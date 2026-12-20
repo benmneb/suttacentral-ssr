@@ -47,6 +47,7 @@ import {
 import { getUrlViewPrefs } from '~/utils/url-prefs'
 import { simplifiedHtml } from '~/utils/hans'
 import { linkRootWords } from '~/utils/lookup-html'
+import { LOOKUP_VERSION } from '~/utils/lookup-answer'
 // Last, as with the other components it moves an inline style ahead of Layout's CSS
 import LookupHelp from '~/components/lookup-help.astro'
 
@@ -1390,6 +1391,7 @@ const metadata = textMetadata(userLanguage, {
                         data-to={lookupTargetLang}
                         data-hans={hans || undefined}
                         data-links={lookUpLinks || undefined}
+                        data-version={LOOKUP_VERSION}
                       />
                     </li>
                   )}
@@ -1474,6 +1476,7 @@ const metadata = textMetadata(userLanguage, {
                       data-to={lookupTargetLang}
                       data-hans={hans || undefined}
                       data-links={lookUpLinks || undefined}
+                      data-version={LOOKUP_VERSION}
                     />
                   </li>
                   <li class="sub look-up-apply">
@@ -3243,6 +3246,7 @@ const metadata = textMetadata(userLanguage, {
         const query = new URLSearchParams({
           from: toggle.dataset.from ?? '',
           to: toggle.dataset.to ?? '',
+          v: toggle.dataset.version ?? '',
         })
         if (!(word instanceof Range)) {
           query.set('word', nameOf(word))

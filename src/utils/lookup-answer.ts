@@ -1,6 +1,7 @@
 import { AVAILABLE_LOOKUPS } from '~/constants/lookup'
 import {
   type LookupEntry,
+  type PaliMatch,
   lookupLzh,
   lookupPali,
   normalizeHanzi,
@@ -11,6 +12,15 @@ import { DICTIONARY_VERSION, getShardedDict } from '~/utils/sharded-dict'
 
 /** Longer than any real word, short enough to bound the work one request does */
 const MAX_LENGTH = 100
+
+/**
+ * Changes with the dictionaries or with a change here that alters the answers,
+ * so neither cache keeps an old answer
+ */
+export const LOOKUP_VERSION = `${DICTIONARY_VERSION}.2`
+
+// DPD's note that a form is another word's, as for akkusaloti in /snp4.12/en/sujato
+const VARIANT_OF = /(?:variant reading|incorrect spelling) of <i>([^<\s]+)/
 
 export type LookupQuery = {
   /** Source language ('pli' or 'lzh') */
@@ -73,7 +83,7 @@ export async function lookUpCached(
       q: query,
       ...(from === 'lzh' && { at: String(at) }),
       ...(hans && { hans: '1' }),
-      v: DICTIONARY_VERSION,
+      v: LOOKUP_VERSION,
     })}`
   )
   // Not there in every dev setup, where lookups just go uncached
@@ -98,19 +108,31 @@ export async function lookUpCached(
     const enDict =
       to !== 'en' ? getShardedDict<LookupEntry>('lookup-pli-en', origin) : null
 
-    const keys = paliLookupKeys(query)
-    await Promise.all([
-      dict.prefetch(keys.dict),
-      dpdI2h.prefetch(keys.dpd),
-      dpdDecon.prefetch(keys.dpd),
-      enDict?.prefetch(keys.dict),
-    ])
+    async function matchesOf(word: string, whole = false) {
+      const keys = paliLookupKeys(word)
+      await Promise.all([
+        dict.prefetch(keys.dict),
+        dpdI2h.prefetch(keys.dpd),
+        dpdDecon.prefetch(keys.dpd),
+        enDict?.prefetch(keys.dict),
+      ])
+      const matches = await lookupPali(word, dict, dpdI2h, dpdDecon, whole)
+      // Fall back to English dict for languages with limited coverage (e.g. id, nl)
+      if (matches.length === 0 && enDict) {
+        return lookupPali(word, enDict, dpdI2h, dpdDecon, whole)
+      }
+      return matches
+    }
 
-    let matches = await lookupPali(query, dict, dpdI2h, dpdDecon)
-
-    // Fall back to English dict for languages with limited coverage (e.g. id, nl)
-    if (matches.length === 0 && enDict) {
-      matches = await lookupPali(query, enDict, dpdI2h, dpdDecon)
+    const matches: PaliMatch[] = await matchesOf(query)
+    for (const { meaning } of [...matches]) {
+      const [, target] = meaning?.match(VARIANT_OF) ?? []
+      if (!target) continue
+      // Whole, as a guessed split of a word looked up for its meaning misleads
+      for (const match of await matchesOf(target, true)) {
+        if (match.entry && !matches.some(({ base }) => base === match.base))
+          matches.push(match)
+      }
     }
 
     result = matches.map(serializeMatch)
@@ -119,10 +141,8 @@ export async function lookUpCached(
   const response = new Response(JSON.stringify(result), {
     headers: {
       'Content-Type': 'application/json',
-      // A month, both in the data centre and the browser. The data centre key
-      // has the dictionaries version, so an update is never stale there. The
-      // browser's doesnt, but updates are rare, and an old definition for a
-      // few weeks after one is harmless
+      // A month, both in the data centre and the browser. Both keys have the
+      // lookup version, so an update is never stale in either
       'Cache-Control': 'public, max-age=2592000',
     },
   })

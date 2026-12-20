@@ -325,7 +325,8 @@ export async function lookupPali(
   rawWord: string,
   dict: Dict<LookupEntry>,
   dpdI2h: Dict<string[]> | null,
-  dpdDecon: Dict<string> | null
+  dpdDecon: Dict<string> | null,
+  whole = false
 ): Promise<PaliMatch[]> {
   const cleaned = cleanPaliWord(rawWord)
   if (!cleaned) return []
@@ -338,7 +339,8 @@ export async function lookupPali(
   }
 
   // Fall back to compound decomposition (keeps ṁ — endings table uses dot-above)
-  return lookupCompound(cleaned, dict)
+  const parts = await lookupCompound(cleaned, dict)
+  return whole && parts.length > 1 ? [] : parts
 }
 
 /**
