@@ -18,7 +18,8 @@ Data the site takes from SuttaCentral or elsewhere ahead of time, such as dictio
 
 The texts have every view setting .net has and more. They only show on texts they work on. All work without JS, though only the Pali script, Simplified Chinese and word lookup are remembered from page to page without it, as JS saves the rest to the cookie. Those three are rendered by the server, so changing one loads the page again, while keeping the reader's place. Two are narrower than on .net: references come as Main, PTS and Others rather than one per edition, and the Pali script list has 18 of .net's 141, the ones devices ship a font for, so none needs a web font.
 
-.net links carry the reader's view settings in the query, e.g. `/mn1/en/sujato?lang=en&layout=sidebyside&reference=main/pts&notes=asterisk&highlight=true&script=latin`. They're honoured here too, so a shared .net link (or one redirected here from .net) opens as it was sent. The server reads them over the browser's cookie, so they work without JS, and as on .net they apply to that page only and are never saved over the reader's own settings.
+.net links carry the reader's view settings in the query, e.g. `/mn1/en/sujato?lang=en&layout=sidebyside&reference=main/pts&notes=asterisk&highlight=true&script=latin`. They're honoured here too, so a shared .net link (or one redirected here from .net) opens as it was sent. The server reads them over the browser's cookie, so they work without JS, and as on .net they apply to that page only and are never saved over the reader's own settings. `parallels=true` or `parallels=false` works the same way for inline parallels, which is a
+feature .net doesn't have.
 
 ## Word Lookup
 

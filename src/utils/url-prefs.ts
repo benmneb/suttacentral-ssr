@@ -2,8 +2,9 @@ import { paliScriptOf } from '~/constants/pali-scripts'
 import { referenceEditions } from '~/constants/reference-editions'
 
 /**
- * The view settings a .net link carries in its query, as viewPrefs keys.
- * Values are .net's own, from `_setTextViewState` in sc-text-bilara.js
+ * The view settings a link carries in its query, as viewPrefs keys. Values
+ * are .net's own, from `_setTextViewState` in sc-text-bilara.js, bar
+ * `parallels`, which is an SCX special
  */
 export function getUrlViewPrefs(params: URLSearchParams): {
   prefs: Record<string, boolean | string>
@@ -59,6 +60,11 @@ export function getUrlViewPrefs(params: URLSearchParams): {
   const highlight = get('highlight')
   if (highlight === 'true' || highlight === 'false') {
     set('highlight', { highlighter: highlight === 'true' })
+  }
+
+  const parallels = get('parallels')
+  if (parallels === 'true' || parallels === 'false') {
+    set('parallels', { paralleler: parallels === 'true' })
   }
 
   const refs = (get('reference') ?? '')
