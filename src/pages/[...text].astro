@@ -1451,7 +1451,7 @@ const metadata = textMetadata(userLanguage, {
             {
               isSegmented && isRootText && availableLangs && (
                 <>
-                  <li>
+                  <li data-scripted>
                     <label for="rooter-look-up">
                       <span class="with-icon">
                         <Icon name="bookOpen" />
@@ -1479,7 +1479,7 @@ const metadata = textMetadata(userLanguage, {
                       data-version={LOOKUP_VERSION}
                     />
                   </li>
-                  <li class="sub look-up-apply">
+                  <li class="sub look-up-apply" data-scripted>
                     <button type="submit" form="script-form">
                       {t(userLanguage, 'viewoption:applyScript')}
                     </button>
@@ -1489,7 +1489,7 @@ const metadata = textMetadata(userLanguage, {
             }
             {
               isRootText && rootLang === 'lzh' && (
-                <li>
+                <li data-scripted>
                   <label for="simplifier">
                     <span class="with-icon">
                       <Icon name="arrowPath" />
@@ -1519,7 +1519,7 @@ const metadata = textMetadata(userLanguage, {
             }
             {
               isRootText && rootLang === 'lzh' && (
-                <li class="sub script-apply">
+                <li class="sub script-apply" data-scripted>
                   <button type="submit" form="script-form">
                     {t(userLanguage, 'viewoption:applyScript')}
                   </button>
@@ -1719,7 +1719,7 @@ const metadata = textMetadata(userLanguage, {
                 </li>
               )
             }
-            <li hidden>
+            <li hidden data-scripted>
               <label
                 for="shortcutter"
                 title={t(userLanguage, 'viewoption:hotkeysTitle')}
@@ -2830,7 +2830,13 @@ const metadata = textMetadata(userLanguage, {
       const panel = document.getElementById(
         button?.getAttribute('popovertarget') ?? ''
       )
-      if (!button || !panel?.showPopover) return
+      if (!button || !panel) return
+      // Without popovers, info and parallels sit after the text, and the menus open by :focus-within
+      if (!panel.showPopover) {
+        if (panel.classList.contains('dropdown')) return button.focus()
+        panel.tabIndex = -1
+        return panel.focus()
+      }
       if (panel.matches(':popover-open')) return panel.hidePopover()
       const before = document.activeElement
       // The source has Tab leave the panel for what's after the button

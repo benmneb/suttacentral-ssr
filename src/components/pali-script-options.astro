@@ -16,7 +16,7 @@ const subClass = nested ? 'sub sub-sub' : 'sub'
 const label = t(userLanguage, 'viewoption:changePaliScript').trim()
 ---
 
-<li class={nested ? 'sub' : undefined}>
+<li class={nested ? 'sub' : undefined} data-scripted={!nested || undefined}>
   <label for="rooter-script">
     <span class="with-icon">
       <Icon name="globeAlt" />
@@ -32,7 +32,7 @@ const label = t(userLanguage, 'viewoption:changePaliScript').trim()
     aria-controls="rooter-script-select"
   />
 </li>
-<li class={`${subClass} script-apply`}>
+<li class={`${subClass} script-apply`} data-scripted={!nested || undefined}>
   <select
     id="rooter-script-select"
     name="pali-script"

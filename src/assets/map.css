@@ -247,6 +247,59 @@ body:has(.interactive-map.pseudo-fullscreen) {
   }
 }
 
+/* Without popovers, a place opens while its button has focus, pinned to the foot of the map */
+@supports not selector(:popover-open) {
+  .map-place.map-place {
+    display: block;
+    visibility: hidden;
+    position: absolute;
+    inset: auto 0.5rem 0.5rem;
+    margin: 0 auto;
+    z-index: 1;
+    /* Hidden a moment late, or Tab from its button finds the link in it gone */
+    transition: visibility 0s 0.1s;
+  }
+
+  .map-place:target,
+  .map-places > button:focus + .map-place,
+  .map-place:is(:hover, :focus-within) {
+    visibility: visible;
+    transition: none;
+  }
+
+  .map-places > button:focus + .map-place,
+  .map-place:is(:hover, :focus-within) {
+    z-index: 2;
+  }
+
+  .map-places > button:focus {
+    --map-marker-outline: var(--primary-color);
+    color: var(--primary-color);
+    scale: 1.3;
+
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+    }
+  }
+}
+
+/* Apart, as Firefox 115 drops a rule with :has() in it */
+@supports not selector(:popover-open) {
+  .map-places:not(:has(> button:focus)) > button:has(+ :target) {
+    --map-marker-outline: var(--primary-color);
+    color: var(--primary-color);
+    scale: 1.3;
+
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+    }
+  }
+
+  .map-places:has(> button:focus) > .map-place:target:not(:focus-within) {
+    visibility: hidden;
+  }
+}
+
 /* Doubled, as Layout's [popover] rules come after this sheet */
 .map-place.map-place {
   width: fit-content;
