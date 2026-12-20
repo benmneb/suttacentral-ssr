@@ -11,5 +11,5 @@
   "offline:siteArchive": "Arsip situs",
   "offline:siteArchiveDescription": "Seluruh situs sebagai berkas HTML biasa untuk diunduh, yang berjalan di komputer atau ponsel pintar apa pun melalui server web lokal.",
   "offline:webApp": "Aplikasi web (PWA)",
-  "offline:webAppDescription": "Pasang SuttaCentral.net sebagai aplikasi dan simpan teks pilihan Anda untuk dibaca secara luring. Memerlukan JavaScript dan peramban terbaru, dan pemasangannya bisa tidak andal."
+  "offline:webAppDescription": "Pasang SuttaCentral.net sebagai aplikasi dan simpan teks pilihan Anda untuk dibaca secara luring. Berfungsi di peramban modern dengan JavaScript aktif, meskipun pemasangannya bisa tidak andal."
 }

@@ -11,5 +11,5 @@
   "offline:siteArchive": "Archivio del sito",
   "offline:siteArchiveDescription": "L’intero sito come semplici file HTML da scaricare, che funzionano su qualsiasi computer o smartphone tramite un server web locale.",
   "offline:webApp": "App web (PWA)",
-  "offline:webAppDescription": "Installa SuttaCentral.net come app e conserva i testi che scegli per leggerli offline. Richiede JavaScript e un browser aggiornato, e l’installazione può non essere affidabile."
+  "offline:webAppDescription": "Installa SuttaCentral.net come app e conserva i testi che scegli per leggerli offline. Funziona nei browser moderni con JavaScript attivo, anche se l’installazione può non essere affidabile."
 }

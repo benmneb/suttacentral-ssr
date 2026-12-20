@@ -11,5 +11,5 @@
   "offline:siteArchive": "Nettstedsarkiv",
   "offline:siteArchiveDescription": "Hele nettstedet som enkle HTML-filer å laste ned, som virker på alle datamaskiner og smarttelefoner via en lokal nettserver.",
   "offline:webApp": "Nettapp (PWA)",
-  "offline:webAppDescription": "Installer SuttaCentral.net som en app og behold tekstene du velger for lesing uten nett. Krever JavaScript og en oppdatert nettleser, og installeringen kan være upålitelig."
+  "offline:webAppDescription": "Installer SuttaCentral.net som en app og behold tekstene du velger for lesing uten nett. Fungerer i moderne nettlesere med JavaScript slått på, men installeringen kan være upålitelig."
 }

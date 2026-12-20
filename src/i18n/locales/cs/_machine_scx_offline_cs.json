@@ -11,5 +11,5 @@
   "offline:siteArchive": "Archiv webu",
   "offline:siteArchiveDescription": "Celý web jako prosté soubory HTML ke stažení, které fungují na jakémkoli počítači nebo chytrém telefonu přes místní webový server.",
   "offline:webApp": "Webová aplikace (PWA)",
-  "offline:webAppDescription": "Nainstalujte si SuttaCentral.net jako aplikaci a uložte si vybrané texty ke čtení offline. Vyžaduje JavaScript a aktuální prohlížeč a instalace nemusí vždy fungovat spolehlivě."
+  "offline:webAppDescription": "Nainstalujte si SuttaCentral.net jako aplikaci a uložte si vybrané texty ke čtení offline. Funguje v moderních prohlížečích se zapnutým JavaScriptem, i když instalace nemusí být vždy spolehlivá."
 }

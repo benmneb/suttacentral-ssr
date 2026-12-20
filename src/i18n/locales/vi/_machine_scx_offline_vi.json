@@ -11,5 +11,5 @@
   "offline:siteArchive": "Bản lưu trữ trang web",
   "offline:siteArchiveDescription": "Toàn bộ trang web dưới dạng tệp HTML thuần để tải về, chạy được trên mọi máy tính hoặc điện thoại thông minh qua máy chủ web cục bộ.",
   "offline:webApp": "Ứng dụng web (PWA)",
-  "offline:webAppDescription": "Cài đặt SuttaCentral.net như một ứng dụng và lưu các văn bản bạn chọn để đọc ngoại tuyến. Cần JavaScript và trình duyệt cập nhật, và việc cài đặt có thể không ổn định."
+  "offline:webAppDescription": "Cài đặt SuttaCentral.net như một ứng dụng và lưu các văn bản bạn chọn để đọc ngoại tuyến. Hoạt động trên các trình duyệt hiện đại có bật JavaScript, dù việc cài đặt có thể không ổn định."
 }

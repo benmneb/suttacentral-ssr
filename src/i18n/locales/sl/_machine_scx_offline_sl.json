@@ -11,5 +11,5 @@
   "offline:siteArchive": "Arhiv spletišča",
   "offline:siteArchiveDescription": "Celotno spletišče kot preproste datoteke HTML za prenos, ki delujejo na vsakem računalniku ali pametnem telefonu prek lokalnega spletnega strežnika.",
   "offline:webApp": "Spletna aplikacija (PWA)",
-  "offline:webAppDescription": "Namestite SuttaCentral.net kot aplikacijo in si shranite izbrana besedila za branje brez povezave. Potrebuje JavaScript in posodobljen brskalnik, namestitev pa ni vedno zanesljiva."
+  "offline:webAppDescription": "Namestite SuttaCentral.net kot aplikacijo in si shranite izbrana besedila za branje brez povezave. Deluje v sodobnih brskalnikih z vklopljenim JavaScriptom, čeprav namestitev ni vedno zanesljiva."
 }

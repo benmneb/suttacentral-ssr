@@ -11,5 +11,5 @@
   "offline:siteArchive": "网站存档",
   "offline:siteArchiveDescription": "整个网站的纯 HTML 文件供下载，通过本地网页服务器即可在任何电脑或智能手机上使用。",
   "offline:webApp": "网页应用（PWA）",
-  "offline:webAppDescription": "将 SuttaCentral.net 安装为应用，并保存您选择的经文以便离线阅读。需要 JavaScript 和较新的浏览器，安装可能不太可靠。"
+  "offline:webAppDescription": "将 SuttaCentral.net 安装为应用，并保存您选择的经文以便离线阅读。可在开启 JavaScript 的现代浏览器中使用，但安装可能不太可靠。"
 }

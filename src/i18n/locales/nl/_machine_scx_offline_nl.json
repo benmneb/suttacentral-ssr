@@ -11,5 +11,5 @@
   "offline:siteArchive": "Site-archief",
   "offline:siteArchiveDescription": "De hele site als eenvoudige HTML-bestanden om te downloaden, die werken op elke computer of smartphone via een lokale webserver.",
   "offline:webApp": "Web-app (PWA)",
-  "offline:webAppDescription": "Installeer SuttaCentral.net als app en bewaar de teksten die u kiest om offline te lezen. Vereist JavaScript en een recente browser, en installeren gaat niet altijd betrouwbaar."
+  "offline:webAppDescription": "Installeer SuttaCentral.net als app en bewaar de teksten die u kiest om offline te lezen. Werkt in moderne browsers met JavaScript aan, al gaat installeren niet altijd betrouwbaar."
 }

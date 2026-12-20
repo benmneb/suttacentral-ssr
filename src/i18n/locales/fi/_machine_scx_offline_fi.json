@@ -11,5 +11,5 @@
   "offline:siteArchive": "Sivustoarkisto",
   "offline:siteArchiveDescription": "Koko sivusto ladattavina HTML-tiedostoina, jotka toimivat millä tahansa tietokoneella tai älypuhelimella paikallisen verkkopalvelimen kautta.",
   "offline:webApp": "Verkkosovellus (PWA)",
-  "offline:webAppDescription": "Asenna SuttaCentral.net sovellukseksi ja säilytä valitsemasi tekstit luettaviksi ilman verkkoyhteyttä. Vaatii JavaScriptin ja ajantasaisen selaimen, ja asennus voi olla epäluotettava."
+  "offline:webAppDescription": "Asenna SuttaCentral.net sovellukseksi ja säilytä valitsemasi tekstit luettaviksi ilman verkkoyhteyttä. Toimii nykyaikaisissa selaimissa, kun JavaScript on käytössä, mutta asennus voi olla epäluotettava."
 }

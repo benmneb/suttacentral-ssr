@@ -11,5 +11,5 @@
   "offline:siteArchive": "Archiwum witryny",
   "offline:siteArchiveDescription": "Cała witryna jako zwykłe pliki HTML do pobrania, działające na każdym komputerze lub smartfonie przez lokalny serwer WWW.",
   "offline:webApp": "Aplikacja internetowa (PWA)",
-  "offline:webAppDescription": "Zainstaluj SuttaCentral.net jako aplikację i zachowaj wybrane teksty do czytania offline. Wymaga JavaScriptu i aktualnej przeglądarki, a instalacja bywa zawodna."
+  "offline:webAppDescription": "Zainstaluj SuttaCentral.net jako aplikację i zachowaj wybrane teksty do czytania offline. Działa w nowoczesnych przeglądarkach z włączonym JavaScriptem, choć instalacja bywa zawodna."
 }
