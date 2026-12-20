@@ -1014,7 +1014,7 @@ aside:not(:has(#rooter-script:checked))
 
 /* Script blockers still match scripting: enabled, so the noscript notice stays */
 @media (scripting: none) {
-  aside li:has(> #listen-menu-button) {
+  aside li.listen-item {
     display: none;
   }
 }
@@ -1218,12 +1218,14 @@ input[type='range'] {
 }
 
 /* Each label holds the others as hidden text, so all are as wide */
-#listen-menu li:has(> #voice-select, > input[type='range']) label {
+#listen-menu label:is([for='voice-select'], [for='rate'], [for='pitch']) {
   width: auto;
   flex: none;
 }
 
-#listen-menu li:has(> #voice-select, > input[type='range']) label > span {
+#listen-menu
+  label:is([for='voice-select'], [for='rate'], [for='pitch'])
+  > span {
   display: flex;
   flex-direction: column;
 
@@ -1558,7 +1560,13 @@ input[type='range'] {
 
 @media only screen and (max-width: 600px) {
   /* So what focus moves to isn't put under the menu bar */
-  :root:has(#positioner:checked) {
+  /* Or always without :has(), as :is() drops the :has() it can't parse, so the :not() matches */
+  :root:is(
+    :has(#positioner:checked),
+    :not(:is(:has(#positioner), :not(:has(#positioner)))):not(
+      #positioner:checked
+    )
+  ) {
     scroll-padding-block-end: calc(2.75rem + var(--sheet-height, 0px));
 
     @media (hover: none) {
@@ -1570,7 +1578,12 @@ input[type='range'] {
     }
   }
 
-  body:has(#positioner:checked) {
+  body:is(
+    :has(#positioner:checked),
+    :not(:is(:has(#positioner), :not(:has(#positioner)))):not(
+      #positioner:checked
+    )
+  ) {
     padding-bottom: 2.75rem;
 
     &:has(#lookup-sheet) {
@@ -1617,7 +1630,12 @@ aside {
   position: relative;
   z-index: 1;
 
-  &:has(#positioner:checked) {
+  &:is(
+    :has(#positioner:checked),
+    :not(:is(:has(#positioner), :not(:has(#positioner)))):not(
+      #positioner:checked
+    )
+  ) {
     position: sticky;
     top: 0.5rem;
 
@@ -1728,7 +1746,7 @@ aside {
     }
 
     /* Needed for the menus width */
-    > ul > li:has(> #contents-menu) {
+    > ul > li.contents-item {
       position: static;
     }
 
@@ -1797,8 +1815,7 @@ aside {
         animation-name: aside-search-grow;
       }
 
-      > ul > li:has(> #views-menu),
-      > ul > li:has(> #listen-menu) {
+      > ul > li:is(.views-item, .listen-item) {
         position: static;
       }
 
@@ -1827,7 +1844,12 @@ aside {
       }
 
       /* The bar, not the aside, as the reading place script measures that */
-      &:has(#positioner:checked) {
+      &:is(
+        :has(#positioner:checked),
+        :not(:is(:has(#positioner), :not(:has(#positioner)))):not(
+          #positioner:checked
+        )
+      ) {
         position: fixed;
         bottom: 0;
         left: 0;
