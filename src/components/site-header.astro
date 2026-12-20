@@ -206,5 +206,10 @@ const localisedCrumbs = breadcrumbs?.map(c => ({
         display: none;
       }
     }
+
+    /* Script blockers still match scripting: enabled, but show the link */
+    > div:has(a[href='/search']) > button[commandfor='search-modal'] {
+      display: none;
+    }
   }
 </style>

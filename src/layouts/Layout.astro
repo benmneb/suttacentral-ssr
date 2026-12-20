@@ -61,6 +61,7 @@ function ogLocale(tag: string) {
 const imageUrl = new URL(ogImage || siteMetaData.ogImage, siteMetaData.origin)
   .href
 // Here, not in icons.css, as the alt text is in the reader's language
+// With :root, as the stylesheets come after it and would win a tie
 const externalLinkAlt = JSON.stringify(
   ` (${t(userLanguage, 'interface:externalLink')})`
 )
@@ -137,7 +138,7 @@ const externalLinkAlt = JSON.stringify(
       ) : (
         <style
           is:inline
-          set:html={`:is(main, aside, #site-pages) a[href^='http']::after { content: '' / ${externalLinkAlt}; }`}
+          set:html={`:root :is(main, aside, #site-pages) a[href^='http']::after { content: '↗' / ${externalLinkAlt}; } @supports (mask: none) or (-webkit-mask: none) { :root :is(main, aside, #site-pages) a[href^='http']::after { content: '' / ${externalLinkAlt}; } }`}
         />
       )
     }

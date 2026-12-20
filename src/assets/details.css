@@ -51,7 +51,7 @@ details {
   }
 }
 
-/* Each type's --icon is in icons.css */
+/* Each type's --icon and --emoji are in icons.css */
 .parallel-list > [class^='parallel-list-item-'] {
   position: relative;
   margin-bottom: 0.5rem;
@@ -64,8 +64,6 @@ details {
     inset-block-start: calc((1lh - 1em) / 2);
     inline-size: 1em;
     block-size: 1em;
-    background-color: currentColor;
-    mask: var(--icon) center / contain no-repeat;
     forced-color-adjust: none;
     forced-color-adjust: preserve-parent-color;
     print-color-adjust: exact;
