@@ -58,7 +58,7 @@ export function paliHtml(
             .join('')}</ul>`
         }
       } else {
-        dd = escape(match.meaning ?? '?')
+        dd = match.meaning ?? '?'
       }
       return `<dl>${dt}<dd>${dd}</dd></dl>`
     })
