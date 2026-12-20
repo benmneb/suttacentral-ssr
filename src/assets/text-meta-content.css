@@ -29,10 +29,6 @@ hgroup:has(p) {
     margin-inline-end: 0.25em;
     color: var(--text-color-secondary);
   }
-
-  :is(.alt-acronym, .volpages):not(.parallel-list *) {
-    font-size: small;
-  }
 }
 
 .leaf-node {
