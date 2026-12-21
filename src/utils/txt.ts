@@ -61,6 +61,12 @@ export function stripForTxt(response: Response): Response {
     // One a line, as Lynx misplaces checkboxes after accented letters
     .on('#search-options b', lineBreak)
     .on('#search-options label', lineBreak)
+    .on('#pagination-prev', lineBreak)
+    .on('#pagination-next', lineBreak)
+    // A <p>, as w3m runs one <div> straight on from another
+    .on('body > nav:not([id]) > div', {
+      element: el => void (el.tagName = 'p'),
+    })
     .on('body > a.skip', inDiv)
     .on('body > footer > ul', inDiv)
     .on('body > main', rule)
