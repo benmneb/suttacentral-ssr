@@ -155,6 +155,12 @@ if (!previous?.uid && !next?.uid) {
   }
 }
 
+const pagination = [
+  { rel: 'prev', label: t(userLanguage, 'interface:previous'), link: previous },
+  { rel: 'next', label: t(userLanguage, 'interface:next'), link: next },
+]
+if (Astro.locals.txt) pagination.reverse()
+
 const isPatimokkha = lowerChapter?.endsWith('-pm')
 const isList = suttaplexData.length > 1
 
@@ -233,44 +239,27 @@ const metadata =
     </ol>
   </main>
   <nav aria-label={t(userLanguage, 'interface:articlePagination')}>
-    <div>
-      {
-        previous?.uid && (
-          <>
-            <span id="pagination-prev" aria-hidden="true">
-              {t(userLanguage, 'interface:previous')}
-            </span>
-            <a
-              href={`/${previous.uid}`}
-              id="pagination-prev-link"
-              rel="prev"
-              aria-labelledby="pagination-prev pagination-prev-link"
-            >
-              {softHyphenateTitle(previous.name)}
-            </a>
-          </>
-        )
-      }
-    </div>
-    <div>
-      {
-        next?.uid && (
-          <>
-            <span id="pagination-next" aria-hidden="true">
-              {t(userLanguage, 'interface:next')}
-            </span>
-            <a
-              href={`/${next.uid}`}
-              id="pagination-next-link"
-              rel="next"
-              aria-labelledby="pagination-next pagination-next-link"
-            >
-              {softHyphenateTitle(next.name)}
-            </a>
-          </>
-        )
-      }
-    </div>
+    {
+      pagination.map(({ rel, label, link }) => (
+        <div>
+          {link?.uid && (
+            <>
+              <span id={`pagination-${rel}`} aria-hidden="true">
+                {label}
+              </span>
+              <a
+                href={`/${link.uid}`}
+                id={`pagination-${rel}-link`}
+                rel={rel}
+                aria-labelledby={`pagination-${rel} pagination-${rel}-link`}
+              >
+                {softHyphenateTitle(link.name)}
+              </a>
+            </>
+          )}
+        </div>
+      ))
+    }
   </nav>
   {isList && <LazyParallels />}
 </Layout>

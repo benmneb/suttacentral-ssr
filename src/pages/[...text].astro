@@ -277,6 +277,40 @@ const { prev: rangePrev, next: rangeNext } = isRangeSutta
     })
   : { prev: null, next: null }
 
+type Neighbour = {
+  uid?: string
+  lang?: string
+  author_uid?: string
+  name?: string
+} | null
+
+const pageLink = (text: Neighbour | undefined, rangeUid: string | null) =>
+  text?.uid
+    ? {
+        href: `/${text.uid}/${text.lang}/${text.author_uid}`,
+        name: softHyphenateTitle(text.name ?? ''),
+      }
+    : rangeUid
+      ? {
+          href: `/${rangeUid}/${language}/${authorUid}`,
+          name: rangeUidToAcronym(rangeUid),
+        }
+      : null
+
+const pagination = [
+  {
+    rel: 'prev',
+    label: t(userLanguage, 'interface:previous'),
+    link: pageLink(suttasData.translation?.previous, rangePrev),
+  },
+  {
+    rel: 'next',
+    label: t(userLanguage, 'interface:next'),
+    link: pageLink(suttasData.translation?.next, rangeNext),
+  },
+]
+if (txt) pagination.reverse()
+
 const isSegmented = !!suttasData.segmented
 
 // A legacy text's publication info is its own last <footer>
@@ -1378,76 +1412,27 @@ const metadata = textMetadata(userLanguage, {
     }
   </main>
   <nav aria-label={t(userLanguage, 'interface:articlePagination')}>
-    <div>
-      {
-        suttasData.translation?.previous?.uid ? (
-          <>
-            <span id="pagination-prev" aria-hidden="true">
-              {t(userLanguage, 'interface:previous')}
-            </span>
-            <a
-              href={`/${suttasData.translation.previous.uid}/${suttasData.translation.previous.lang}/${suttasData.translation.previous.author_uid}`}
-              id="pagination-prev-link"
-              rel="prev"
-              aria-labelledby="pagination-prev pagination-prev-link"
-            >
-              {softHyphenateTitle(suttasData.translation.previous?.name ?? '')}
-            </a>
-          </>
-        ) : (
-          rangePrev && (
+    {
+      pagination.map(({ rel, label, link }) => (
+        <div>
+          {link && (
             <>
-              <span id="pagination-prev" aria-hidden="true">
-                {t(userLanguage, 'interface:previous')}
+              <span id={`pagination-${rel}`} aria-hidden="true">
+                {label}
               </span>
               <a
-                href={`/${rangePrev}/${language}/${authorUid}`}
-                id="pagination-prev-link"
-                rel="prev"
-                aria-labelledby="pagination-prev pagination-prev-link"
+                href={link.href}
+                id={`pagination-${rel}-link`}
+                rel={rel}
+                aria-labelledby={`pagination-${rel} pagination-${rel}-link`}
               >
-                {rangeUidToAcronym(rangePrev)}
+                {link.name}
               </a>
             </>
-          )
-        )
-      }
-    </div>
-    <div>
-      {
-        suttasData.translation?.next?.uid ? (
-          <>
-            <span id="pagination-next" aria-hidden="true">
-              {t(userLanguage, 'interface:next')}
-            </span>
-            <a
-              href={`/${suttasData.translation.next.uid}/${suttasData.translation.next.lang}/${suttasData.translation.next.author_uid}`}
-              id="pagination-next-link"
-              rel="next"
-              aria-labelledby="pagination-next pagination-next-link"
-            >
-              {softHyphenateTitle(suttasData.translation.next?.name ?? '')}
-            </a>
-          </>
-        ) : (
-          rangeNext && (
-            <>
-              <span id="pagination-next" aria-hidden="true">
-                {t(userLanguage, 'interface:next')}
-              </span>
-              <a
-                href={`/${rangeNext}/${language}/${authorUid}`}
-                id="pagination-next-link"
-                rel="next"
-                aria-labelledby="pagination-next pagination-next-link"
-              >
-                {rangeUidToAcronym(rangeNext)}
-              </a>
-            </>
-          )
-        )
-      }
-    </div>
+          )}
+        </div>
+      ))
+    }
   </nav>
   {
     txt && (hasPublicationInfo || txtLegacyFooter) && (
