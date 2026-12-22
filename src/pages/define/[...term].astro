@@ -28,17 +28,22 @@ let similarData = [[]]
 let adjacentData = [[]]
 
 if (term) {
-  ;[dictionaryData, similarData, adjacentData] = await Promise.all([
-    fetch(`${SC_API}/dictionary_full/${term}?language=${userLanguage}`).then(
-      r => r.json()
-    ),
-    fetch(`${SC_API}/dictionary_full/similar/${term}?language=${userLanguage}`)
+  const word = encodeURIComponent(term)
+  let dictionaryResponse: Response
+  ;[dictionaryResponse, similarData, adjacentData] = await Promise.all([
+    fetch(`${SC_API}/dictionary_full/${word}?language=${userLanguage}`),
+    fetch(`${SC_API}/dictionary_full/similar/${word}?language=${userLanguage}`)
       .then(r => r.json())
       .catch(() => [[]]),
-    fetch(`${SC_API}/dictionary_full/adjacent/${term}?language=${userLanguage}`)
+    fetch(`${SC_API}/dictionary_full/adjacent/${word}?language=${userLanguage}`)
       .then(r => r.json())
       .catch(() => [[]]),
   ])
+  if (dictionaryResponse.status === 404) {
+    Astro.response.status = 404
+    return Astro.rewrite('/404')
+  }
+  dictionaryData = await dictionaryResponse.json()
 }
 
 const places: Record<string, (typeof map.places)[keyof typeof map.places]> =
