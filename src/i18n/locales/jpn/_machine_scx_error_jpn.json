@@ -1,5 +1,6 @@
 {
   "error:apiDown": "SuttaCentral のサーバーを利用できません。しばらくしてからもう一度お試しください。",
+  "error:tryAgain": "再試行",
   "error:goHome": "ホームへ",
   "error:searchForSomething": "検索する",
   "error:reportIt": "報告する",

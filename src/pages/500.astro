@@ -23,26 +23,40 @@ const userLanguage = Astro.locals.userLanguage
             : t(userLanguage, 'error:generalError')
       }
     </h1>
-    <ul>
-      <li>
-        <a class="with-icon" href="/">
-          <Icon name="home" />
-          <span>{t(userLanguage, 'error:goHome')}</span>
-        </a>
-      </li>
-      <li>
-        <a class="with-icon" href="/search">
-          <Icon name="magnifyingGlass" />
-          <span>{t(userLanguage, 'error:searchForSomething')}</span>
-        </a>
-      </li>
-      <li>
-        <a class="with-icon" href={siteMetaData.feedback}>
-          <Icon name="flag" />
-          <span>{t(userLanguage, 'error:reportMissingPage')}</span>
-        </a>
-      </li>
-    </ul>
+    {
+      Astro.locals.apiDown ? (
+        <ul>
+          <li>
+            {/* Empty, which reloads the address asked for rather than /500 */}
+            <a class="with-icon" href="">
+              <Icon name="arrowPath" />
+              <span>{t(userLanguage, 'error:tryAgain')}</span>
+            </a>
+          </li>
+        </ul>
+      ) : (
+        <ul>
+          <li>
+            <a class="with-icon" href="/">
+              <Icon name="home" />
+              <span>{t(userLanguage, 'error:goHome')}</span>
+            </a>
+          </li>
+          <li>
+            <a class="with-icon" href="/search">
+              <Icon name="magnifyingGlass" />
+              <span>{t(userLanguage, 'error:searchForSomething')}</span>
+            </a>
+          </li>
+          <li>
+            <a class="with-icon" href={siteMetaData.feedback}>
+              <Icon name="flag" />
+              <span>{t(userLanguage, 'error:reportIt')}</span>
+            </a>
+          </li>
+        </ul>
+      )
+    }
   </main>
 </Layout>
 

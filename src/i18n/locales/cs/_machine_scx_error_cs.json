@@ -1,5 +1,6 @@
 {
   "error:apiDown": "Server SuttaCentral je nedostupný. Zkuste to prosím brzy znovu.",
+  "error:tryAgain": "Zkusit znovu",
   "error:goHome": "Jít na úvodní stránku",
   "error:searchForSomething": "Hledat něco",
   "error:reportIt": "Nahlásit",

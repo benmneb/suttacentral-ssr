@@ -1,5 +1,6 @@
 {
   "error:apiDown": "SuttaCentral 的服务器暂时无法使用。请稍后再试。",
+  "error:tryAgain": "重试",
   "error:goHome": "返回首页",
   "error:searchForSomething": "搜索内容",
   "error:reportIt": "报告问题",

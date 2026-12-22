@@ -1,7 +1,8 @@
 {
   "error:apiDown": "Der Server von SuttaCentral ist nicht erreichbar. Bitte versuchen Sie es bald erneut.",
+  "error:tryAgain": "Erneut versuchen",
   "error:goHome": "Zur Startseite",
   "error:searchForSomething": "Nach etwas suchen",
-  "error:reportIt": "Melden Sie es",
+  "error:reportIt": "Fehler melden",
   "error:reportMissingPage": "Fehlende Seite melden"
 }

@@ -1,5 +1,6 @@
 {
   "error:apiDown": "Сервер SuttaCentral недоступен. Попробуйте ещё раз чуть позже.",
+  "error:tryAgain": "Попробовать ещё раз",
   "error:goHome": "На главную",
   "error:searchForSomething": "Найти что-нибудь",
   "error:reportIt": "Сообщить об этом",

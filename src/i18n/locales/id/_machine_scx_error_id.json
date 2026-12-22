@@ -1,5 +1,6 @@
 {
   "error:apiDown": "Server SuttaCentral tidak tersedia. Silakan coba lagi sebentar lagi.",
+  "error:tryAgain": "Coba lagi",
   "error:goHome": "Ke beranda",
   "error:searchForSomething": "Cari sesuatu",
   "error:reportIt": "Laporkan",
