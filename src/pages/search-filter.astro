@@ -3,6 +3,10 @@ import SearchFilterContent from '~/components/search-filter-content.astro'
 import SearchForm from '~/components/search-form.astro'
 import { t } from '~/i18n'
 import Layout from '~/layouts/Layout.astro'
+import { getLanguages } from '~/utils/languages'
+
+// Not left to the form, which asks once the status has gone out
+await getLanguages()
 
 const userLanguage = Astro.locals.userLanguage
 const { searchParams } = Astro.url

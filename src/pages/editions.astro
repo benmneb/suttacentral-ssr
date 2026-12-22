@@ -1,17 +1,18 @@
 ---
 import '~/assets/editions.css'
 import { editionCover, editionsStack } from '~/constants/images'
-import { SC_API, SC_EDITIONS_REPO } from '~/constants/urls'
+import { SC_EDITIONS_REPO } from '~/constants/urls'
 import { t } from '~/i18n'
 import Layout from '~/layouts/Layout.astro'
+import { fetchApi } from '~/utils/api'
 import { sitePageMetadata } from '~/utils/json-ld'
 
 const userLanguage = Astro.locals.userLanguage
 
-const blurbsPromise = fetch(
-  `${SC_API}/publication/edition/blurbs/${userLanguage}`
+const blurbsPromise = fetchApi(
+  `/publication/edition/blurbs/${userLanguage}`
 ).then(r => r.json())
-const editionsResponse = await fetch(`${SC_API}/publication/editions`)
+const editionsResponse = await fetchApi('/publication/editions')
 const editionsData = await editionsResponse.json()
 
 const webEditionIds = editionsData
@@ -21,7 +22,7 @@ const webEditionIds = editionsData
 const [webEditionInfoList, blurbs] = await Promise.all([
   Promise.all(
     webEditionIds.map((id: string) =>
-      fetch(`${SC_API}/publication/edition/${id}`).then(r => r.json())
+      fetchApi(`/publication/edition/${id}`).then(r => r.json())
     )
   ),
   blurbsPromise,

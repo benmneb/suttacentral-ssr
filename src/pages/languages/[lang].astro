@@ -1,8 +1,8 @@
 ---
 import PieChart from '~/components/pie-chart.astro'
-import { SC_API } from '~/constants/urls'
 import { t } from '~/i18n'
 import Layout from '~/layouts/Layout.astro'
+import { fetchApi } from '~/utils/api'
 import { sitePageMetadata } from '~/utils/json-ld'
 
 const userLanguage = Astro.locals.userLanguage
@@ -11,8 +11,8 @@ const txt = Astro.locals.txt
 const { lang } = Astro.params
 
 const [translationCountRes, languageDataRes] = await Promise.all([
-  fetch(`${SC_API}/translation_count`),
-  fetch(`${SC_API}/translation_count/${lang}`),
+  fetchApi('/translation_count'),
+  fetchApi(`/translation_count/${lang}`),
 ])
 
 const translationCount = await translationCountRes.json()

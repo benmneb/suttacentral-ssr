@@ -11,6 +11,7 @@ import {
 import { SC_API, SC_EDITIONS_REPO } from '~/constants/urls'
 import { t } from '~/i18n'
 import Layout from '~/layouts/Layout.astro'
+import { fetchApi } from '~/utils/api'
 import { editionMetadata, matterMetadata } from '~/utils/json-ld'
 import { tidyMatter } from '~/utils/editions'
 import { toSentenceCase } from '~/utils/strings'
@@ -24,7 +25,8 @@ if (!uid || !lang || !author) {
 
 const fetchesLeft = new AbortController()
 const { signal } = fetchesLeft
-const fetchJson = (url: string) => fetch(url, { signal }).then(r => r.json())
+const fetchJson = (path: string) =>
+  fetchApi(path, { signal }).then(r => r.json())
 
 // Fetch GitHub directory contents for download URLs via SuttaCentral proxy
 type GitHubFile = { name: string; download_url: string }
@@ -40,10 +42,8 @@ const fetchGitHubDir = (path: string) =>
     .then((data: GitHubDirResponse) => data.contents || [])
     .catch(() => []) as Promise<GitHubFile[]>
 
-const menuPromise = fetchJson(`${SC_API}/menu/${uid}`)
-const creatorBioPromise = matter
-  ? undefined
-  : fetchJson(`${SC_API}/creator_bio`)
+const menuPromise = fetchJson(`/menu/${uid}`)
+const creatorBioPromise = matter ? undefined : fetchJson('/creator_bio')
 const gitHubPromise = matter
   ? undefined
   : Promise.all([
@@ -59,7 +59,7 @@ function abortFetchesLeft() {
   fetchesLeft.abort()
 }
 
-const editionsResponse = await fetch(`${SC_API}/publication/editions`)
+const editionsResponse = await fetchApi('/publication/editions')
 const allEditions: Array<{ edition_id: string; uid?: string }> =
   await editionsResponse.json()
 
@@ -83,12 +83,8 @@ if (matter) {
   // Matter page, ie /edition/dn/en/sujato/foreword
   const [menuDataRaw, editionData, editionFilesData] = await Promise.all([
     menuPromise,
-    fetch(`${SC_API}/publication/edition/${webEdition.edition_id}`).then(r =>
-      r.json()
-    ),
-    fetch(`${SC_API}/publication/edition/${webEdition.edition_id}/files`).then(
-      r => r.json()
-    ),
+    fetchJson(`/publication/edition/${webEdition.edition_id}`),
+    fetchJson(`/publication/edition/${webEdition.edition_id}/files`),
   ])
 
   const menuData = menuDataRaw?.[0]
@@ -155,13 +151,9 @@ if (matter) {
   var [menuDataRaw, webEditionData, paperbackEditionData, creatorBioData] =
     await Promise.all([
       menuPromise,
-      fetch(`${SC_API}/publication/edition/${webEdition.edition_id}`).then(r =>
-        r.json()
-      ),
+      fetchJson(`/publication/edition/${webEdition.edition_id}`),
       paperbackEdition
-        ? fetch(
-            `${SC_API}/publication/edition/${paperbackEdition.edition_id}`
-          ).then(r => r.json())
+        ? fetchJson(`/publication/edition/${paperbackEdition.edition_id}`)
         : Promise.resolve(null),
       creatorBioPromise,
     ])

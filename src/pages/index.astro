@@ -1,14 +1,14 @@
 ---
 import RootTitle from '~/components/root-title.astro'
-import { SC_API } from '~/constants/urls'
 import { t } from '~/i18n'
 import Layout from '~/layouts/Layout.astro'
+import { fetchApi } from '~/utils/api'
 import { homeMetadata } from '~/utils/json-ld'
 
 const userLanguage = Astro.locals.userLanguage
 
-const tipitakaResponse = await fetch(
-  `${SC_API}/tipitaka_menu?language=${userLanguage}`
+const tipitakaResponse = await fetchApi(
+  `/tipitaka_menu?language=${userLanguage}`
 )
 const tipitakaData = await tipitakaResponse.json()
 

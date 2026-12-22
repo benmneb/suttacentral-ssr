@@ -5,6 +5,7 @@ import TextMetaContent from '~/components/text-meta-content.astro'
 import { SC_API } from '~/constants/urls'
 import { t } from '~/i18n'
 import Layout from '~/layouts/Layout.astro'
+import { fetchApi } from '~/utils/api'
 import { fetchEditions } from '~/utils/editions'
 import { chapterMetadata, suttaplexMetadata } from '~/utils/json-ld'
 import { softHyphenateTitle, uidToAcronym } from '~/utils/strings'
@@ -18,12 +19,12 @@ const lowerChapter = chapter?.toLowerCase()
 async function fetchCrumbs(uid: string | undefined) {
   const r = await fetch(
     `${SC_API}/navigation_data/${uid}?language=${userLanguage}`
-  )
-  return r.ok ? r.json() : []
+  ).catch(() => undefined)
+  return r?.ok ? r.json() : []
 }
 
 async function fetchShortcuts(): Promise<string[]> {
-  const r = await fetch(`${SC_API}/shortcuts`)
+  const r = await fetchApi('/shortcuts')
   return (await r.json())?.[0]?.shortcuts ?? []
 }
 
@@ -37,14 +38,14 @@ async function fetchSiblings() {
 }
 
 async function fetchChildren(uid: string) {
-  const r = await fetch(`${SC_API}/menu/${uid}?language=${userLanguage}`)
+  const r = await fetchApi(`/menu/${uid}?language=${userLanguage}`)
   return (await r.json())?.[0]?.children ?? []
 }
 
 const fetchesLeft = new AbortController()
 const { signal } = fetchesLeft
-const suttaplexPromise = fetch(
-  `${SC_API}/suttaplex/${lowerChapter}?language=${userLanguage}`,
+const suttaplexPromise = fetchApi(
+  `/suttaplex/${lowerChapter}?language=${userLanguage}`,
   { signal }
 ).then(r => (r.ok ? r.json() : []))
 // The test text-meta-content shows parallels by, so none are fetched unused
@@ -56,7 +57,7 @@ const parallelsPromise = suttaplexPromise.then(data => {
     (entry.type === 'leaf' ||
       (entry.uid.startsWith('pli-tv-') && !!entry.parallel_count))
   return showsParallels
-    ? fetch(`${SC_API}/parallels/${entry.uid}`, { signal }).then(r => r.json())
+    ? fetchApi(`/parallels/${entry.uid}`, { signal }).then(r => r.json())
     : undefined
 })
 const crumbsPromise = fetchCrumbs(lowerChapter)
@@ -87,8 +88,8 @@ let [suttaplexData, siblings, editions, parallelsData] = await Promise.all([
 let isIndividualRangeSutta = false
 
 if (!suttaplexData?.[0]?.uid) {
-  const rangeSuttaplexResponse = await fetch(
-    `${SC_API}/range_suttaplex/${lowerChapter}?language=${userLanguage}`
+  const rangeSuttaplexResponse = await fetchApi(
+    `/range_suttaplex/${lowerChapter}?language=${userLanguage}`
   )
   const rangeSuttaplexData = rangeSuttaplexResponse.ok
     ? await rangeSuttaplexResponse.json()

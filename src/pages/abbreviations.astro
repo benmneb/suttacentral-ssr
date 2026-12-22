@@ -1,16 +1,16 @@
 ---
 import '~/assets/table.css'
-import { SC_API } from '~/constants/urls'
 import { t } from '~/i18n'
 import Layout from '~/layouts/Layout.astro'
+import { fetchApi } from '~/utils/api'
 import { sitePageMetadata } from '~/utils/json-ld'
 
 const userLanguage = Astro.locals.userLanguage
 
 const [textsRes, editionsRes, schoolsRes] = await Promise.all([
-  fetch(`${SC_API}/abbreviation_texts`),
-  fetch(`${SC_API}/abbreviation_editions`),
-  fetch(`${SC_API}/abbreviation_schools`),
+  fetchApi('/abbreviation_texts'),
+  fetchApi('/abbreviation_editions'),
+  fetchApi('/abbreviation_schools'),
 ])
 
 const textsData = await textsRes.json()

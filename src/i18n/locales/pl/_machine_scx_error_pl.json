@@ -1,4 +1,5 @@
 {
+  "error:apiDown": "Serwer SuttaCentral jest niedostępny. Spróbuj ponownie za chwilę.",
   "error:goHome": "Idź do strony głównej",
   "error:searchForSomething": "Wyszukaj coś",
   "error:reportIt": "Zgłoś to",

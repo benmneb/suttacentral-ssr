@@ -1,4 +1,5 @@
 {
+  "error:apiDown": "SuttaCentral ဆာဗာကို ယခု အသုံးပြု၍ မရပါ။ ခဏအကြာတွင် ထပ်မံကြိုးစားပါ။",
   "error:goHome": "ပင်မစာမျက်နှာသို့သွားရန်",
   "error:searchForSomething": "တစ်ခုခုရှာဖွေရန်",
   "error:reportIt": "သတင်းပို့ရန်",

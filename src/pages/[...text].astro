@@ -13,6 +13,7 @@ import { referenceEditions } from '~/constants/reference-editions'
 import { SC_API } from '~/constants/urls'
 import { t } from '~/i18n'
 import Layout from '~/layouts/Layout.astro'
+import { fetchApi } from '~/utils/api'
 import { getViewPrefs, setViewPref } from '~/utils/cookies'
 import { langTag } from '~/utils/language'
 import { textMetadata } from '~/utils/json-ld'
@@ -109,8 +110,8 @@ if (parts.length !== 3) {
 const [acronym, language, authorUid] = parts
 const lowerAcronym = acronym.toLowerCase()
 
-const suttasResponse = await fetch(
-  `${SC_API}/suttas/${lowerAcronym}/${authorUid}?lang=${language}&siteLanguage=${userLanguage}`
+const suttasResponse = await fetchApi(
+  `/suttas/${lowerAcronym}/${authorUid}?lang=${language}&siteLanguage=${userLanguage}`
 )
 const suttasData = await suttasResponse.json()
 
@@ -118,8 +119,8 @@ const isRangeSutta = !!suttasData.range_uid
 
 if (!suttasData.root_text && !suttasData.translation) {
   for (const author of suttasData.candidate_authors ?? []) {
-    const response = await fetch(
-      `${SC_API}/suttas/${lowerAcronym}/${author}?lang=${language}&siteLanguage=${userLanguage}`
+    const response = await fetchApi(
+      `/suttas/${lowerAcronym}/${author}?lang=${language}&siteLanguage=${userLanguage}`
     )
     const data = await response.json()
     if (data.root_text || data.translation) {
@@ -148,11 +149,11 @@ if (!suttasData.root_text && !suttasData.translation) {
 
 const workUid = suttasData.range_uid ?? lowerAcronym
 const fetchesLeft = new AbortController()
-const fetchJson = (url: string) =>
-  fetch(url, { signal: fetchesLeft.signal }).then(r => r.json())
+const fetchJson = (path: string) =>
+  fetchApi(path, { signal: fetchesLeft.signal }).then(r => r.json())
 
 const suttaplexPromise = fetchJson(
-  `${SC_API}/suttaplex/${workUid}?language=${userLanguage}`
+  `/suttaplex/${workUid}?language=${userLanguage}`
 )
 let paliScript =
   suttasData.segmented && suttasData.suttaplex?.root_lang === 'pli'
@@ -163,9 +164,7 @@ const hans =
 Astro.locals.hans = hans
 const bilaraPromise = suttasData.segmented
   ? Promise.all([
-      fetchJson(
-        `${SC_API}/bilarasuttas/${workUid}/${authorUid}?lang=${language}`
-      ),
+      fetchJson(`/bilarasuttas/${workUid}/${authorUid}?lang=${language}`),
       paliScript &&
         fetch(
           `${SC_API}/transliterated_sutta/${workUid}/${paliScript.id}/${paliScript.options ?? 'null'}`,
@@ -176,9 +175,9 @@ const bilaraPromise = suttasData.segmented
     ])
   : undefined
 const extrasPromise = Promise.all([
-  fetchJson(`${SC_API}/publication_info/${workUid}/${language}/${authorUid}`),
-  fetchJson(`${SC_API}/navigation_data/${workUid}?language=${userLanguage}`),
-  txt ? {} : fetchJson(`${SC_API}/parallels/${workUid}`),
+  fetchJson(`/publication_info/${workUid}/${language}/${authorUid}`),
+  fetchJson(`/navigation_data/${workUid}?language=${userLanguage}`),
+  txt ? {} : fetchJson(`/parallels/${workUid}`),
 ])
 
 /** Stops the fetches a page that ends early would never use */

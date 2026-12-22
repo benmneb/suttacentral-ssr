@@ -1,4 +1,5 @@
 {
+  "error:apiDown": "SuttaCentral සේවාදායකය ලබා ගත නොහැක. කරුණාකර ටික වේලාවකින් නැවත උත්සාහ කරන්න.",
   "error:goHome": "මුල් පිටුවට යන්න",
   "error:searchForSomething": "යමක් සොයන්න",
   "error:reportIt": "වාර්තා කරන්න",

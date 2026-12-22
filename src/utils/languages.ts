@@ -1,5 +1,6 @@
 import { waitUntil } from 'cloudflare:workers'
 import { SC_API } from '~/constants/urls'
+import { fetchApi } from '~/utils/api'
 
 export interface Language {
   uid: string
@@ -10,7 +11,8 @@ export interface Language {
   localized_percent: number
 }
 
-const LANGUAGES_URL = `${SC_API}/languages?all=true`
+const LANGUAGES_PATH = '/languages?all=true'
+const LANGUAGES_URL = `${SC_API}${LANGUAGES_PATH}`
 const MAX_AGE = 60 * 60 * 24
 
 let languages: Promise<Language[]> | undefined
@@ -22,7 +24,7 @@ async function fetchLanguages(): Promise<Language[]> {
   const cached = await cache?.match(LANGUAGES_URL)
   if (cached) return cached.json()
 
-  const response = await fetch(LANGUAGES_URL)
+  const response = await fetchApi(LANGUAGES_PATH)
   if (!response.ok) throw new Error(`${response.status} for ${LANGUAGES_URL}`)
   const data: Language[] = await response.json()
   if (cache) {

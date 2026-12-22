@@ -1,6 +1,6 @@
 ---
 import ParallelSegments from '~/components/parallel-segments.astro'
-import { SC_API } from '~/constants/urls'
+import { fetchApi } from '~/utils/api'
 import { parallelSegments } from '~/utils/parallels'
 
 // Just the list, for lazy-parallels to fetch into a card
@@ -12,14 +12,12 @@ const userLanguage = Astro.locals.userLanguage
 const lowerUid = uid?.toLowerCase()
 
 async function fetchParallels() {
-  const r = await fetch(`${SC_API}/parallels/${lowerUid}`)
+  const r = await fetchApi(`/parallels/${lowerUid}`)
   return r.json()
 }
 
 async function fetchSuttaplex() {
-  const r = await fetch(
-    `${SC_API}/suttaplex/${lowerUid}?language=${userLanguage}`
-  )
+  const r = await fetchApi(`/suttaplex/${lowerUid}?language=${userLanguage}`)
   return r.json()
 }
 

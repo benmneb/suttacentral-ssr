@@ -2,6 +2,7 @@
 import { defineMiddleware } from 'astro:middleware'
 import { ISO_CODES, PITAKA_BASKETS } from '~/constants/iso-codes'
 import { hasLocale, loadLocale } from '~/i18n'
+import { ApiDownError } from '~/utils/api'
 import { getPreferredLanguage } from '~/utils/language'
 import { getLanguages } from '~/utils/languages'
 import { withRenderTime } from '~/utils/render-time'
@@ -86,6 +87,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
     ])
   }
 
-  const response = withRenderTime(await next(), startTime)
+  let response: Response
+  try {
+    response = await next()
+  } catch (error) {
+    if (!(error instanceof ApiDownError)) throw error
+    console.warn(`503 for ${context.url.pathname}: ${error.message}`)
+    context.locals.apiDown = true
+    // A new response, as a rewrite to /500 forces the status to 500
+    const page = await context.rewrite('/500')
+    return new Response(page.body, { status: 503, headers: page.headers })
+  }
+  response = withRenderTime(response, startTime)
   return context.locals.txt ? stripForTxt(response) : response
 })

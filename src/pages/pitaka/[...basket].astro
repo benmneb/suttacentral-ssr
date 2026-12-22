@@ -3,9 +3,9 @@ import FurtherReading from '~/components/further-reading.astro'
 import RootTitle from '~/components/root-title.astro'
 import Icon from '~/components/icon.astro'
 import { collectionURL } from '~/constants/edition'
-import { SC_API } from '~/constants/urls'
 import { t } from '~/i18n'
 import Layout from '~/layouts/Layout.astro'
+import { fetchApi } from '~/utils/api'
 import { fetchEditionList, fetchEditions } from '~/utils/editions'
 import { pitakaMetadata } from '~/utils/json-ld'
 import { getLanguageName } from '~/utils/language'
@@ -19,19 +19,15 @@ const txtDot = '&nbsp;<span aria-hidden="true" data-keep>∙</span>'
 
 const fetchesLeft = new AbortController()
 const { signal } = fetchesLeft
-const crumbsPromise = fetch(
-  `${SC_API}/navigation_data/${uid}?language=${userLanguage}`,
+const crumbsPromise = fetchApi(
+  `/navigation_data/${uid}?language=${userLanguage}`,
   { signal }
 ).then(r => r.json())
-const shortcutsPromise = fetch(`${SC_API}/shortcuts`, { signal }).then(r =>
-  r.json()
-)
+const shortcutsPromise = fetchApi('/shortcuts', { signal }).then(r => r.json())
 const editionListPromise =
   uid && collectionURL.has(uid) ? fetchEditionList(signal) : undefined
 
-const menuResponse = await fetch(
-  `${SC_API}/menu/${uid}?language=${userLanguage}`
-)
+const menuResponse = await fetchApi(`/menu/${uid}?language=${userLanguage}`)
 const menuDataJson = await menuResponse.json()
 let menuData = menuDataJson[0]
 
@@ -52,8 +48,8 @@ const editionsPromise = fetchEditions(
 
 const newKids = await Promise.all(
   menuData.children.map(async child => {
-    const response = await fetch(
-      `${SC_API}/menu/${child.uid}?language=${userLanguage}`
+    const response = await fetchApi(
+      `/menu/${child.uid}?language=${userLanguage}`
     )
     const json = await response.json()
     const childData = json[0]

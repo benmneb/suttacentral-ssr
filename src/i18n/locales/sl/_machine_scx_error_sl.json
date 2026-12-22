@@ -1,4 +1,5 @@
 {
+  "error:apiDown": "Strežnik SuttaCentral ni na voljo. Poskusite znova čez nekaj časa.",
   "error:goHome": "Pojdi na domačo stran",
   "error:searchForSomething": "Išči nekaj",
   "error:reportIt": "Prijavi",

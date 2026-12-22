@@ -16,9 +16,11 @@ const userLanguage = Astro.locals.userLanguage
   <main>
     <h1>
       {
-        error instanceof Error
-          ? error.message
-          : t(userLanguage, 'error:generalError')
+        Astro.locals.apiDown
+          ? t(userLanguage, 'error:apiDown')
+          : error instanceof Error
+            ? error.message
+            : t(userLanguage, 'error:generalError')
       }
     </h1>
     <ul>

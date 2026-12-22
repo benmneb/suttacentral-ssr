@@ -11,6 +11,8 @@ declare namespace App {
     txt: boolean
     /** Set by the text page when it shows its Chinese in simplified characters */
     hans?: boolean
+    /** Set by the middleware when .net's API failed, for the 500 page to say so */
+    apiDown?: boolean
   }
 }
 

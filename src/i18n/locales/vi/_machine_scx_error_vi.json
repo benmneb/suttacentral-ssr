@@ -1,4 +1,5 @@
 {
+  "error:apiDown": "Máy chủ của SuttaCentral hiện không khả dụng. Hãy thử lại sau ít phút.",
   "error:goHome": "Về trang chủ",
   "error:searchForSomething": "Tìm kiếm gì đó",
   "error:reportIt": "Báo cáo",

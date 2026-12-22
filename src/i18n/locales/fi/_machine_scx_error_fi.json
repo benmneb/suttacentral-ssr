@@ -1,4 +1,5 @@
 {
+  "error:apiDown": "SuttaCentralin palvelin ei ole käytettävissä. Yritä pian uudelleen.",
   "error:goHome": "Etusivulle",
   "error:searchForSomething": "Hae jotain",
   "error:reportIt": "Ilmoita siitä",

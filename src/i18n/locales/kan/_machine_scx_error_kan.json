@@ -1,4 +1,5 @@
 {
+  "error:apiDown": "SuttaCentral ಸರ್ವರ್ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "error:goHome": "ಮುಖಪುಟಕ್ಕೆ ಹೋಗಿ",
   "error:searchForSomething": "ಏನನ್ನಾದರೂ ಹುಡುಕಿ",
   "error:reportIt": "ವರದಿ ಮಾಡಿ",

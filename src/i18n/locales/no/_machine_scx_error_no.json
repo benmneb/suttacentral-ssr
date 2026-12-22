@@ -1,4 +1,5 @@
 {
+  "error:apiDown": "Serveren til SuttaCentral er utilgjengelig. Prøv igjen om litt.",
   "error:goHome": "Gå til forsiden",
   "error:searchForSomething": "Søk etter noe",
   "error:reportIt": "Rapporter det",
